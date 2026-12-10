@@ -71,6 +71,12 @@ input.txt:focus{outline:none;border-color:var(--teal)}
 .fr>span:last-child{padding:.06em .22em 0}
 .rt{white-space:nowrap}.ov{border-top:.09em solid currentColor;padding:0 .08em;margin-left:.03em}
 .fn{font-style:normal}
+.mf{font-family:"Cambria Math","STIX Two Math",Georgia,"Times New Roman",serif;font-size:1.14em;font-weight:600;line-height:1.35;overflow-wrap:anywhere}
+.opt .on{display:block;font-size:.58em;font-weight:600;color:var(--muted);margin-bottom:.2em;line-height:1.25}
+.opt .of{display:block}
+.qtext sup,.opt sup,.mist sup,.exn sup,.qtext sub,.opt sub,.mist sub,.exn sub{font-size:.7em;line-height:0;font-style:normal}
+.qtext sup,.opt sup,.mist sup,.exn sup{vertical-align:.5em}.qtext sub,.opt sub,.mist sub,.exn sub{vertical-align:-.28em}
+.opt .fr{font-size:1.05em}.opt .fr>span:first-child{padding:0 .3em .08em}.opt .fr>span:last-child{padding:.08em .3em 0}
 .qtext i,.opt i,.mist i{font-family:"Cambria Math","STIX Two Math",Georgia,"Times New Roman",serif}
 .qtext{flex:1;font-size:clamp(19px,3.2vw,28px);line-height:1.45;font-weight:700}
 .fig{width:min(300px,42vw);flex:none;height:auto}
@@ -164,7 +170,7 @@ select.txt{padding:10px}
 .dres{margin-top:14px;text-align:center;background:var(--card);border:3px solid var(--teal);border-radius:20px;padding:18px;animation:pop .35s ease both}
 .dres b{font-size:clamp(24px,5vw,44px)}
 @media(max-width:620px){.dside{grid-template-columns:1fr}}
-.cr{margin-top:28px;padding-top:12px;border-top:1px solid var(--line);text-align:center;color:var(--muted);font-size:.85rem}.cr a{color:inherit}
+.cr{margin-top:28px;padding-top:12px;border-top:1px solid var(--line);text-align:center;color:var(--muted);font-size:.95rem;line-height:1.7}.cr a{color:inherit}
 #ovl{position:fixed;inset:0;background:rgba(28,35,51,.55);z-index:40;align-items:center;justify-content:center;padding:16px}.ovc{background:var(--card);border-radius:24px;padding:28px 26px;max-width:520px;width:100%;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.35);animation:pop .35s ease both}.ovt{font-size:clamp(24px,5vw,34px);font-weight:900;margin-bottom:10px}.ovm{font-size:1.2rem;line-height:1.6;margin-bottom:20px;color:var(--ink)}
 </style>
 </head>
@@ -275,7 +281,7 @@ select.txt{padding:10px}
   <div id="rMsg" style="font-size:1.3rem;font-weight:800;margin:4px 0"></div>
   <div class="small" id="rWho"></div>
   <div class="stats" id="rStats"></div>
-  <div class="small" style="margin:6px 0">© იმედა აბუსელიძე · imedadaabuselidze@gmail.com</div>
+  <div class="small" style="margin:6px 0">© 2026 · იმედა აბუსელიძე &amp; ნოდარ ბერიძე · math360gradusi@gmail.com</div>
   <div class="row" style="justify-content:center">
    <button class="go" id="bAgain">თავიდან ▶</button>
    <button class="sec" id="bToBoard">🏆 რეიტინგი</button>
@@ -305,7 +311,7 @@ select.txt{padding:10px}
   </div>
   <div id="tBody" style="display:none"></div>
  </section>
- <div class="cr">© 2026 იმედა აბუსელიძე · <a href="mailto:imedadaabuselidze@gmail.com">imedadaabuselidze@gmail.com</a> · ყველა უფლება დაცულია</div>
+ <div class="cr">© 2026 · იმედა აბუსელიძე &amp; ნოდარ ბერიძე · <a href="mailto:math360gradusi@gmail.com">math360gradusi@gmail.com</a> · ყველა უფლება დაცულია</div>
 </div>
 <div id="ovl" style="display:none"><div class="ovc"><div id="ovT" class="ovt"></div><div id="ovM" class="ovm"></div><button class="go" id="ovGo"></button><div style="margin-top:12px"><button class="sec" id="ovNo" style="display:none"></button></div></div></div>
 <div id="cd"><span id="cdn">3</span></div>
@@ -322,24 +328,30 @@ const escH=t=>t.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&q
 /* ---- მათემატიკური ფორმატი: წილადები (a/b და a / b), ფესვი √, ფუნქციების სახელები, ცვლადები დახრილად ---- */
 const MT={};
 (()=>{
-  const GR='α-ωΑ-Ω',SUP='[⁰¹²³⁴⁵⁶⁷⁸⁹ᵏⁿ⁺⁻]*',NUM='\\d+(?:,\\d+)?';
+  const GR='α-ωΑ-Ω',SUP='[⁰¹²³⁴⁵⁶⁷⁸⁹ᵏⁿᵐ⁺⁻₀₁₂₃₄₅₆₇₈₉ₙ₊₋]*',NUM='\\d+(?:,\\d+)?';
   const PAR='\\((?:[^()]|\\([^()]*\\))*\\)';
   const FNM='(?:arcsin|arccos|arcctg|arctg|sin|cos|tg|ctg|tan|cot)';
   const FACT='(?:'+PAR+SUP+'|'+FNM+SUP+'(?:'+PAR+'|\\s?(?:'+NUM+'°|['+GR+']|[A-Za-z]\\b)'+SUP+')|(?:'+NUM+')?(?:√(?:'+NUM+'|'+PAR+'))?['+GR+'A-Za-z]*'+SUP+'°?)';
   const TERM=FACT+'(?:\\s?·\\s?'+FACT+')*';
-  MT.fr=new RegExp('(?<![\\w.,⁰¹²³⁴⁵⁶⁷⁸⁹'+GR+'])(?:('+TERM+')\\s\\/\\s('+TERM+')|('+FACT+')\\/('+FACT+'))(?![\\w'+GR+'⁰¹²³⁴⁵⁶⁷⁸⁹])','g');
+  MT.fr=new RegExp('(?<![\\w.,⁰¹²³⁴⁵⁶⁷⁸⁹₀₁₂₃₄₅₆₇₈₉ₙ'+GR+'])(?:('+TERM+')\\s\\/\\s('+TERM+')|('+FACT+')\\/('+FACT+'))(?![\\w'+GR+'⁰¹²³⁴⁵⁶⁷⁸⁹₀₁₂₃₄₅₆₇₈₉ₙ])','g');
   MT.sq=new RegExp('√('+NUM+'|[A-Za-z]|'+PAR+')','g');
   MT.fn=/^(?:arcsin|arccos|arcctg|arctg|sin|cos|tg|ctg|tan|cot|sec|cosec|lg|ln|log|max|min)$/;
   MT.ka=/^\s*([ა-ჰ][ა-ჰ ]*?)\s\/\s([ა-ჰ][ა-ჰ ]*)\s*$/;
 })();
+// პასუხის ვარიანტის ჩვენება: ფორმულა დიდად, სახელი (თუ აქვს) პატარად ზემოთ
+const fo=o=>{o=String(o);const i=o.indexOf('‖');if(i>=0)return '<span class="on">'+fm(o.slice(0,i))+'</span><span class="of mf">'+fm(o.slice(i+1))+'</span>';return /[=≠≤≥]/.test(o)&&!/[ა-ჰ]/.test(o)?'<span class="mf">'+fm(o)+'</span>':fm(o);};
 const FRH=(a,b)=>'<span class="fr"><span>'+a+'</span><span>'+b+'</span></span>';
+const SUPM={'⁰':'0','¹':'1','²':'2','³':'3','⁴':'4','⁵':'5','⁶':'6','⁷':'7','⁸':'8','⁹':'9','ᵏ':'k','ⁿ':'n','ᵐ':'m','⁺':'+','⁻':'−'},SUBM={'₀':'0','₁':'1','₂':'2','₃':'3','₄':'4','₅':'5','₆':'6','₇':'7','₈':'8','₉':'9','ₙ':'n','₊':'+','₋':'−'};
+const SUPRE=new RegExp('['+Object.keys(SUPM).join('')+']+','g'),SUBRE=new RegExp('['+Object.keys(SUBM).join('')+']+','g');
+const cvS=(t,re,M,tag)=>t.replace(re,m=>'<'+tag+'>'+[...m].map(c=>/[a-z]/.test(M[c])?'<i>'+M[c]+'</i>':M[c]).join('')+'</'+tag+'>');
 function fm(s,S0){
-  s=String(s);const S=Array.isArray(S0)?S0:[];
+  s=String(s).replace(/‖/g,': ').replace(/([0-9A-Za-zα-ωπ²³ⁿᵐ⁺⁻¹⁰⁴-⁹₁₂₃₄ₙ])\s·\s(?=[A-Za-zα-ωπ](?![A-Za-z]))/g,'$1');const S=Array.isArray(S0)?S0:[];
   const put=h=>{S.push(h);return ''+(S.length-1)+'';};
   const g=s.match(MT.ka);if(g)return FRH(escH(g[1]),escH(g[2]));
-  s=s.replace(MT.fr,(m,a,b,c,d)=>put(a!==undefined?FRH(fm(a),fm(b)):FRH(fm(c),fm(d))));
+  const unp=t=>{if(t[0]!=='('||t[t.length-1]!==')')return t;let d=0;for(let i=0;i<t.length;i++){if(t[i]==='(')d++;else if(t[i]===')'){d--;if(d===0&&i<t.length-1)return t;}}return t.slice(1,-1);};
+  s=s.replace(MT.fr,(m,a,b,c,d)=>put(a!==undefined?FRH(fm(unp(a)),fm(unp(b))):FRH(fm(unp(c)),fm(unp(d)))));
   s=s.replace(MT.sq,(m,x)=>put('<span class="rt">√<span class="ov">'+fm(x[0]==='('?x.slice(1,-1):x,S)+'</span></span>'));
-  const out=s.split(/([A-Za-z]+)/).map((p,i)=>i%2?(MT.fn.test(p)?'<span class="fn">'+p+'</span>':'<i>'+p+'</i>'):escH(p)).join('');
+  const out=s.split(/([A-Za-z]+)/).map((p,i)=>i%2?(MT.fn.test(p)?'<span class="fn">'+p+'</span>':'<i>'+p+'</i>'):cvS(cvS(escH(p),SUPRE,SUPM,'sup'),SUBRE,SUBM,'sub')).join('');
   return out.replace(/(\d+)/g,(m,i)=>S[+i]);
 }
 // 3 distinct wrong answers: from candidate numbers, then +-1,2,...
@@ -1722,7 +1734,7 @@ for(const d of Object.keys(FRM)){
     const [lv,name,f,traps,why,stem]=it;
     Z(lv,FT,()=>({q:(stem||'რომელია სწორი ფორმულა: ')+name+'?'+(d==='tr0'?cx:''),a:f,w:shuf(traps).slice(0,3),ex:why}));
     Z(lv,FT,()=>{const t=pick(traps);const others=shuf(L.filter((_,j)=>j!==i&&Math.abs(L[j][0]-lv)<=1));const o=(others.length>=3?others:shuf(L.filter((_,j)=>j!==i))).slice(0,3);
-      return{q:'რომელი ტოლობაა მცდარი?'+(d==='tr0'?cx:''),a:name+': '+t,w:o.map(x=>x[1]+': '+x[2]),ex:'სწორი ფორმულა ('+name+'): '+f+'. '+why};});
+      return{q:'რომელი ტოლობაა მცდარი?'+(d==='tr0'?cx:''),a:name+'‖'+t,w:o.map(x=>x[1]+'‖'+x[2]),ex:'სწორი ფორმულა ('+name+'): '+f+'. '+why};});
   });
 }
 }
@@ -2183,7 +2195,7 @@ function nextQ(){
   if(sq)q.topic=sq.topic;G.cur=q;G.usedT.add(q.id);G.usedQ.add(q.q+'¦'+q.a);G.shown.push(q.id);G.locked=false;
   $('qt').innerHTML=(sq?'<div class="small" style="margin-bottom:6px">📚 '+esc(sq.topic)+'</div>':'')+fm(q.q);$('qf').innerHTML=q.fig;
   const qc=$('qc');qc.style.animation='none';void qc.offsetWidth;qc.style.animation='';
-  $('ans').innerHTML=q.opts.map((o,i)=>`<button class="opt" data-i="${i}"><span class="k">${i+1}</span><span>${fm(o)}</span></button>`).join('');
+  $('ans').innerHTML=q.opts.map((o,i)=>`<button class="opt" data-i="${i}"><span class="k">${i+1}</span><span>${fo(o)}</span></button>`).join('');
   lvChip();
 }
 function tickT(){
@@ -2764,7 +2776,7 @@ function dNext(){
   let q=buildQ(lv,null);if(!q){G.usedT.clear();G.usedQ.clear();q=buildQ(lv,null);}if(!q)return;G.usedT.add(q.id);G.usedQ.add(q.q+'¦'+q.a);DU.cur=q;DU.locked=false;DU.n++;if(!DU.end){DU.end=Date.now()+(TOUR.dur||60)*1000;clearInterval(dTimer);dTimer=setInterval(dTick,200);}
   $('dqt').innerHTML=fm(q.q);$('dqf').innerHTML=q.fig;
   const qc=$('dqc');qc.style.animation='none';void qc.offsetWidth;qc.style.animation='';
-  const mk=(side,keys)=>q.opts.map((o,i)=>`<button class="opt" data-s="${side}" data-i="${i}"><span class="k">${keys[i]}</span><span>${fm(o)}</span></button>`).join('');
+  const mk=(side,keys)=>q.opts.map((o,i)=>`<button class="opt" data-s="${side}" data-i="${i}"><span class="k">${keys[i]}</span><span>${fo(o)}</span></button>`).join('');
   $('dansA').innerHTML=mk(0,['Q','W','E','R']);$('dansB').innerHTML=mk(1,['U','I','O','P']);
 }
 function dAnswer(side,i){

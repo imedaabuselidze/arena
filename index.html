@@ -77,7 +77,9 @@ input.txt:focus{outline:none;border-color:var(--teal)}
 .qtext sup,.opt sup,.mist sup,.exn sup,.qtext sub,.opt sub,.mist sub,.exn sub{font-size:.7em;line-height:0;font-style:normal}
 .qtext sup,.opt sup,.mist sup,.exn sup{vertical-align:.5em}.qtext sub,.opt sub,.mist sub,.exn sub{vertical-align:-.28em}
 .opt .fr{font-size:1.05em}.opt .fr>span:first-child{padding:0 .3em .08em}.opt .fr>span:last-child{padding:.08em .3em 0}
-.qtext i,.opt i,.mist i{font-family:"Cambria Math","STIX Two Math",Georgia,"Times New Roman",serif}
+.qtext i,.opt i,.mist i,.exn i{font-family:"Cambria Math","STIX Two Math","Latin Modern Math",Georgia,"Times New Roman",serif;font-style:italic;font-weight:inherit;padding-right:.04em}
+.qtext i+sup,.opt i+sup,.mist i+sup,.exn i+sup{margin-left:.07em}.qtext sup i,.opt sup i,.mist sup i,.exn sup i{font-size:1em;padding-right:0}
+.mf{letter-spacing:.01em;word-spacing:.08em}
 .qtext{flex:1;font-size:clamp(19px,3.2vw,28px);line-height:1.45;font-weight:700}
 .fig{width:min(300px,42vw);flex:none;height:auto}
 .fig .sh{fill:#e8f4f1;stroke:#1c2333;stroke-width:2.2;stroke-linejoin:round}

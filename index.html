@@ -80,6 +80,8 @@ input.txt:focus{outline:none;border-color:var(--teal)}
 .qtext i,.opt i,.mist i,.exn i{font-family:"Cambria Math","STIX Two Math","Latin Modern Math",Georgia,"Times New Roman",serif;font-style:italic;font-weight:inherit;padding-right:.04em}
 .qtext i+sup,.opt i+sup,.mist i+sup,.exn i+sup{margin-left:.07em}.qtext sup i,.opt sup i,.mist sup i,.exn sup i{font-size:1em;padding-right:0}
 .mf{letter-spacing:.01em;word-spacing:.08em}
+.opt{min-width:0}.opt .on{margin-bottom:.4em}.opt .of{padding-top:.3em}.fr>span:last-child:has(.vc){padding-top:.55em}.vc{position:relative;display:inline-block;padding-top:.02em}.vc::before{content:"→";position:absolute;left:50%;top:-.9em;transform:translateX(-50%);font-size:.85em;font-style:normal;font-weight:400;font-family:Arial,sans-serif;line-height:1}
+.opt .mf,.opt .of{display:block;white-space:nowrap;overflow-wrap:normal;min-width:0}.opt>span:not(.k){min-width:0;flex:1}
 .qtext{flex:1;font-size:clamp(19px,3.2vw,28px);line-height:1.45;font-weight:700}
 .fig{width:min(300px,42vw);flex:none;height:auto}
 .fig .sh{fill:#e8f4f1;stroke:#1c2333;stroke-width:2.2;stroke-linejoin:round}
@@ -175,7 +177,7 @@ select.txt{padding:10px}
 .cr{margin-top:28px;padding-top:12px;border-top:1px solid var(--line);text-align:center;color:var(--muted);font-size:.95rem;line-height:1.7}.cr a{color:inherit}
 #ovl{position:fixed;inset:0;background:rgba(28,35,51,.55);z-index:40;align-items:center;justify-content:center;padding:16px}.ovc{background:var(--card);border-radius:24px;padding:28px 26px;max-width:520px;width:100%;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.35);animation:pop .35s ease both}.ovt{font-size:clamp(24px,5vw,34px);font-weight:900;margin-bottom:10px}.ovm{font-size:1.2rem;line-height:1.6;margin-bottom:20px;color:var(--ink)}
 </style>
-</head>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css"><script src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script><style>.kx .katex{font-size:1.08em;text-indent:0}.kx{white-space:nowrap}.vc{all:unset}</style></head>
 <body>
 <div class="wrap">
  <div class="top">
@@ -333,7 +335,7 @@ const MT={};
   const GR='α-ωΑ-Ω',SUP='[⁰¹²³⁴⁵⁶⁷⁸⁹ᵏⁿᵐ⁺⁻₀₁₂₃₄₅₆₇₈₉ₙ₊₋]*',NUM='\\d+(?:,\\d+)?';
   const PAR='\\((?:[^()]|\\([^()]*\\))*\\)';
   const FNM='(?:arcsin|arccos|arcctg|arctg|sin|cos|tg|ctg|tan|cot)';
-  const FACT='(?:'+PAR+SUP+'|'+FNM+SUP+'(?:'+PAR+'|\\s?(?:'+NUM+'°|['+GR+']|[A-Za-z]\\b)'+SUP+')|(?:'+NUM+')?(?:√(?:'+NUM+'|'+PAR+'))?['+GR+'A-Za-z]*'+SUP+'°?)';
+  const FACT='(?:\\|?⟦[^⟧]+⟧\\|?|\\|[^|⟦⟧]+\\||'+PAR+SUP+'|'+FNM+SUP+'(?:'+PAR+'|\\s?(?:'+NUM+'°|['+GR+']|[A-Za-z]\\b)'+SUP+')|(?:'+NUM+')?(?:√(?:'+NUM+'|'+PAR+'))?['+GR+'A-Za-z]*'+SUP+'°?)';
   const TERM=FACT+'(?:\\s?·\\s?'+FACT+')*';
   MT.fr=new RegExp('(?<![\\w.,⁰¹²³⁴⁵⁶⁷⁸⁹₀₁₂₃₄₅₆₇₈₉ₙ'+GR+'])(?:('+TERM+')\\s\\/\\s('+TERM+')|('+FACT+')\\/('+FACT+'))(?![\\w'+GR+'⁰¹²³⁴⁵⁶⁷⁸⁹₀₁₂₃₄₅₆₇₈₉ₙ])','g');
   MT.sq=new RegExp('√('+NUM+'|[A-Za-z]|'+PAR+')','g');
@@ -346,15 +348,15 @@ const FRH=(a,b)=>'<span class="fr"><span>'+a+'</span><span>'+b+'</span></span>';
 const SUPM={'⁰':'0','¹':'1','²':'2','³':'3','⁴':'4','⁵':'5','⁶':'6','⁷':'7','⁸':'8','⁹':'9','ᵏ':'k','ⁿ':'n','ᵐ':'m','⁺':'+','⁻':'−'},SUBM={'₀':'0','₁':'1','₂':'2','₃':'3','₄':'4','₅':'5','₆':'6','₇':'7','₈':'8','₉':'9','ₙ':'n','₊':'+','₋':'−'};
 const SUPRE=new RegExp('['+Object.keys(SUPM).join('')+']+','g'),SUBRE=new RegExp('['+Object.keys(SUBM).join('')+']+','g');
 const cvS=(t,re,M,tag)=>t.replace(re,m=>'<'+tag+'>'+[...m].map(c=>/[a-z]/.test(M[c])?'<i>'+M[c]+'</i>':M[c]).join('')+'</'+tag+'>');
-function fm(s,S0){
-  s=String(s).replace(/‖/g,': ').replace(/([0-9A-Za-zα-ωπ²³ⁿᵐ⁺⁻¹⁰⁴-⁹₁₂₃₄ₙ])\s·\s(?=[A-Za-zα-ωπ](?![A-Za-z]))/g,'$1');const S=Array.isArray(S0)?S0:[];
+function fmOld(s,S0){
+  s=String(s).replace(/‖/g,': ').replace(/([0-9A-Za-zα-ωπ²³ⁿᵐ⁺⁻¹⁰⁴-⁹₁₂₃₄ₙ)])\s·\s(?=[A-Za-zα-ωπ](?![A-Za-z])|\()/g,'$1');const S=Array.isArray(S0)?S0:[];
   const put=h=>{S.push(h);return ''+(S.length-1)+'';};
   const g=s.match(MT.ka);if(g)return FRH(escH(g[1]),escH(g[2]));
   const unp=t=>{if(t[0]!=='('||t[t.length-1]!==')')return t;let d=0;for(let i=0;i<t.length;i++){if(t[i]==='(')d++;else if(t[i]===')'){d--;if(d===0&&i<t.length-1)return t;}}return t.slice(1,-1);};
-  s=s.replace(MT.fr,(m,a,b,c,d)=>put(a!==undefined?FRH(fm(unp(a)),fm(unp(b))):FRH(fm(unp(c)),fm(unp(d)))));
-  s=s.replace(MT.sq,(m,x)=>put('<span class="rt">√<span class="ov">'+fm(x[0]==='('?x.slice(1,-1):x,S)+'</span></span>'));
+  s=s.replace(MT.fr,(m,a,b,c,d)=>put(a!==undefined?FRH(fmOld(unp(a)),fmOld(unp(b))):FRH(fmOld(unp(c)),fmOld(unp(d)))));
+  s=s.replace(MT.sq,(m,x)=>put('<span class="rt">√<span class="ov">'+fmOld(x[0]==='('?x.slice(1,-1):x,S)+'</span></span>'));
   const out=s.split(/([A-Za-z]+)/).map((p,i)=>i%2?(MT.fn.test(p)?'<span class="fn">'+p+'</span>':'<i>'+p+'</i>'):cvS(cvS(escH(p),SUPRE,SUPM,'sup'),SUBRE,SUBM,'sub')).join('');
-  return out.replace(/(\d+)/g,(m,i)=>S[+i]);
+  return out.replace(/⟦/g,'<span class="vc">').replace(/⟧/g,'</span>').replace(/(\d+)/g,(m,i)=>S[+i]);
 }
 // 3 distinct wrong answers: from candidate numbers, then +-1,2,...
 function nw(a,cands,fmt=n$,ok=c=>c>0){const seen=new Set([fmt(a)]),out=[];
@@ -609,6 +611,21 @@ Z(3,'პარალელური გადატანა',()=>{const[a,b]=co
 Z(3,'მობრუნება',()=>{const[a,b]=coord();return{q:`A${pt(a,b)} წერტილი კოორდინატთა სათავის გარშემო 90°-ით საათის ისრის საწინააღმდეგოდ მობრუნეს. ახალი წერტილია:`,a:pt(-b,a),w:ptw(pt(-b,a),[pt(b,-a),pt(-a,-b),pt(b,a),pt(a,-b)])};});
 Z(3,'ცენტრული სიმეტრია',()=>{let a,b,c,d;do{[a,b]=coord();[c,d]=coord();}while((a+c)%2||(b+d)%2);return{q:`AB მონაკვეთის ბოლოებია A${pt(a,b)} და B${pt(c,d)}. ცენტრული სიმეტრიით კოორდინატთა სათავის მიმართ მიიღეს A′B′. იპოვე A′B′-ის შუაწერტილი.`,a:pt(-(a+c)/2,-(b+d)/2),w:ptw(pt(-(a+c)/2,-(b+d)/2),[pt((a+c)/2,(b+d)/2),pt(-(a+c)/2,(b+d)/2),pt((a+c)/2,-(b+d)/2),pt(-(a+c),-(b+d))])};});
 Z(3,'ტოლფერდა ტრაპეცია',()=>{const x=ri(4,16)*5;if(x>=90)return BANK[3][0].fn();return{q:`ABCD ტოლფერდა ტრაპეციაში (BC ∥ AD) ∠A = ${x}°. იპოვე ∠B + ∠D.`,a:dg(180),w:nw(180,[360,90,180-x,x+180],dg),fig:()=>isoFig({known:['A',x+'°']})};});
+
+/* ფორმულები ერთ ხაზზე: ზომა თავისით მცირდება, სანამ არ ჩაეტევა */
+(function(){
+ function fit(){
+  document.querySelectorAll('.opt .mf,.opt .of').forEach(e=>{
+   e.style.fontSize='';e.style.whiteSpace='nowrap';
+   let fs=parseFloat(getComputedStyle(e).fontSize),n=0;
+   while(e.scrollWidth>e.clientWidth+1&&fs>10&&n++<40){fs-=.7;e.style.fontSize=fs+'px';}
+  });
+ }
+ let busy=0;
+ function sched(){if(busy)return;busy=1;requestAnimationFrame(()=>{busy=0;fit();});}
+ new MutationObserver(sched).observe(document.documentElement,{childList:true,subtree:true});
+ window.addEventListener('resize',sched);
+})();
 
 /* ====================== სამკუთხედები (ცალკე მიმართულება) ====================== */
 CURDIR='tri';
@@ -1937,6 +1954,256 @@ Zr(2,'მნიშვნელის გათავისუფლება',()
  const den=pl?`√${r} + ${m}`:`√${r} − ${m}`,a=(t===1?'':t)+(t===1?'':'(')+(pl?`√${r} − ${m}`:`√${r} + ${m}`)+(t===1?'':')');
  return{q:`გაათავისუფლე მნიშვნელი ირაციონალობისგან: ${k} / (${den})`,a,w:wz(a,[(t===1?'':t)+(t===1?'':'(')+(pl?`√${r} + ${m}`:`√${r} − ${m}`)+(t===1?'':')'),`${k}(${pl?`√${r} − ${m}`:`√${r} + ${m}`})`,`(${pl?`√${r} − ${m}`:`√${r} + ${m}`}) / ${d}`],i=>`${t+i+1}(${pl?`√${r} − ${m}`:`√${r} + ${m}`})`),ex:`გავამრავლოთ შეუღლებულზე: (√${r} ${pl?'+':'−'} ${m})(√${r} ${pl?'−':'+'} ${m}) = ${r} − ${m*m} = ${d}.`};});
 }
+/* ====== ➡️ ვექტორები (XI კლასი): კოორდინატები · მოქმედებები · გეომეტრია · სკალარული ნამრავლი · პარალელურობა/მართობულობა · სივრცე ======
+   თეორია: 📐 ფორმულები (სწორი/მცდარი ტოლობა) და 📜 წესები და თეორემები. პრაქტიკა: ამოცანების გენერატორები. ვექტორის ისარი: ⟦AB⟧ */
+Object.assign(DPRE,{vc1:'L'});
+{
+const gcd=(a,b)=>b?gcd(b,a%b):Math.abs(a);
+const frs=(p,q)=>{if(q<0){p=-p;q=-q;}const g=gcd(p,q)||1;p/=g;q/=g;return q===1?cn(p):cn(p)+' / '+q;};
+const V2=(x,y)=>'('+cn(x)+'; '+cn(y)+')',V3=(x,y,z)=>'('+cn(x)+'; '+cn(y)+'; '+cn(z)+')';
+const VS=a=>a.length===2?V2(...a):V3(...a);
+const vv=(n,a)=>'⟦'+n+'⟧'+VS(a);
+const rs=()=>pick([1,-1]);
+const pn=x=>x<0?'('+cn(x)+')':String(x);
+const sj=(...t)=>t.map((x,i)=>i?(x<0?' − '+(-x):' + '+x):cn(x)).join('');
+const cf=(c,v)=>c===1?v:c===-1?'−'+v:cn(c)+v;
+const sb=(b,a)=>a<0?cn(b)+' − ('+cn(a)+')':cn(b)+' − '+a;
+const Zr=(lv,t,fn)=>Z(lv,t,()=>{for(let i=0;i<60;i++){const r=fn();if(r)return r;}return fn();});
+// 3 განსხვავებული მცდარი ვექტორი (ან წერტილი)
+const wv=(a,c)=>{const key=v=>v.map(cn).join('; '),f=v=>'('+key(v)+')';const seen=new Set([key(a)]),out=[];
+  for(const v of c){const k=key(v);if(!seen.has(k)){seen.add(k);out.push(f(v));}if(out.length==3)return out;}
+  for(let d=1;out.length<3&&d<20;d++)for(let i=0;i<a.length&&out.length<3;i++)for(const s of [1,-1]){const v=a.slice();v[i]+=s*d;const k=key(v);if(!seen.has(k)){seen.add(k);out.push(f(v));if(out.length==3)break;}}
+  return out;};
+// 3 განსხვავებული მცდარი სტრიქონი
+const wz=(a,c,fill)=>{const s=[];for(const x of c){if(x!==a&&x!==undefined&&!s.includes(x))s.push(x);}let i=0;while(s.length<3&&i<100){const x=fill(i++);if(x!==a&&!s.includes(x))s.push(x);}return s.slice(0,3);};
+const wn=(a,c,ok)=>nw(a,c,cn,ok||(x=>true));
+const T2=[[3,4,5],[5,12,13],[6,8,10],[8,15,17],[9,12,15],[12,16,20],[7,24,25],[20,21,29]];
+const T3=[[1,2,2,3],[2,3,6,7],[2,6,9,11],[4,4,7,9],[1,4,8,9],[6,6,7,11],[2,10,11,15],[3,4,12,13]];
+const tv=()=>{const t=pick(T2),sw=Math.random()<.5;return[(sw?t[1]:t[0])*rs(),(sw?t[0]:t[1])*rs(),t[2]];};
+const tv3=()=>{const t=pick(T3),c=shuf([t[0],t[1],t[2]]).map(x=>x*rs());return[c[0],c[1],c[2],t[3]];};
+const rv=(m)=>[ri(-m,m),ri(-m,m)];
+const nz=v=>v.some(x=>x!==0);
+const dot=(a,b)=>a.reduce((s,x,i)=>s+x*b[i],0);
+const len2=a=>dot(a,a);
+const issq=n=>{const r=Math.round(Math.sqrt(n));return r*r===n?r:-1;};
+const K1='კოორდინატები და სიგრძე',K2='მოქმედებები ვექტორებზე',K3='ვექტორები გეომეტრიაში',K4='სკალარული ნამრავლი და კუთხე',K5='პარალელურობა და მართობულობა',K6='ვექტორები სივრცეში';
+const FT2='📐 ფორმულები',RT='📜 წესები და თეორემები';
+CURDIR='vc1';
+
+/* ============ K1: კოორდინატები და სიგრძე ============ */
+Zr(1,K1,()=>{const A=rv(6),B=rv(6);if(A[0]===B[0]&&A[1]===B[1])return null;const d=[B[0]-A[0],B[1]-A[1]];
+ return{q:`A${V2(...A)}, B${V2(...B)}. იპოვე ⟦AB⟧-ს კოორდინატები.`,a:V2(...d),w:wv(d,[[A[0]-B[0],A[1]-B[1]],[A[0]+B[0],A[1]+B[1]],[d[0],-d[1]],[d[1],d[0]]]),
+  ex:`ბოლო მინუს სათავე: (${sb(B[0],A[0])}; ${sb(B[1],A[1])}) = ${V2(...d)}.`};});
+Zr(1,K1,()=>{const t=tv();return{q:`იპოვე ${vv('a',[t[0],t[1]])} ვექტორის სიგრძე.`,a:String(t[2]),w:wn(t[2],[Math.abs(t[0])+Math.abs(t[1]),t[2]*t[2],Math.abs(t[0]),Math.abs(t[1]),t[2]+1],x=>x>0),
+  ex:`|⟦a⟧| = √(${t[0]*t[0]} + ${t[1]*t[1]}) = √${t[2]*t[2]} = ${t[2]}.`};});
+Zr(1,K1,()=>{const t=tv(),A=rv(5),B=[A[0]+t[0],A[1]+t[1]];return{q:`იპოვე მანძილი A${V2(...A)} და B${V2(...B)} წერტილებს შორის.`,a:String(t[2]),w:wn(t[2],[Math.abs(t[0])+Math.abs(t[1]),t[2]*t[2],t[2]+1,t[2]-1],x=>x>0),
+  ex:`|AB| = √((${cn(t[0])})² + (${cn(t[1])})²) = √${t[2]*t[2]} = ${t[2]}.`};});
+Zr(1,K1,()=>{const A=[ri(-4,4),ri(-4,4),ri(-4,4)],d=[ri(-4,4),ri(-4,4),ri(-4,4)];if(!nz(d))return null;const B=A.map((x,i)=>x+d[i]);
+ return{q:`A${V3(...A)}, B${V3(...B)}. იპოვე ⟦AB⟧.`,a:V3(...d),w:wv(d,[A.map((x,i)=>x-B[i]),A.map((x,i)=>x+B[i]),[d[0],d[1],-d[2]]]),ex:`ბოლო მინუს სათავე: ${V3(...d)}.`};});
+Zr(2,K1,()=>{const A=rv(5),d=rv(6),B=[A[0]+d[0],A[1]+d[1]];if(!nz(d))return null;
+ return{q:`⟦AB⟧${V2(...d)}, B${V2(...B)}. იპოვე A წერტილის კოორდინატები.`,a:V2(...A),w:wv(A,[[B[0]+d[0],B[1]+d[1]],[d[0]-B[0],d[1]-B[1]],[A[0],-A[1]]]),ex:`A = B − ⟦AB⟧ = (${sb(B[0],d[0])}; ${sb(B[1],d[1])}) = ${V2(...A)}.`};});
+Zr(2,K1,()=>{const t=tv(),x=Math.abs(t[0]),y=Math.abs(t[1]),pos=Math.random()<.5,
+  s='x = ±'+x;return{q:`⟦a⟧(x; ${cn(y*(pos?1:-1))}) ვექტორის სიგრძე ${t[2]}-ის ტოლია. იპოვე x.`,a:s,w:wz(s,['x = '+x,'x = '+(t[2]*t[2]-y*y),'x = ±'+t[2],'x = ±'+(x+1)],i=>'x = ±'+(x+2+i)),
+  ex:`x² + ${y*y} = ${t[2]*t[2]}, ამიტომ x² = ${x*x}, x = ±${x}.`};});
+Zr(2,K1,()=>{const t=tv3();return{q:`იპოვე ${vv('a',[t[0],t[1],t[2]])} ვექტორის სიგრძე.`,a:String(t[3]),w:wn(t[3],[t[3]*t[3],Math.abs(t[0])+Math.abs(t[1])+Math.abs(t[2]),t[3]+1,t[3]-1,t[3]+2],x=>x>0),
+  ex:`|⟦a⟧| = √(${t[0]*t[0]} + ${t[1]*t[1]} + ${t[2]*t[2]}) = √${t[3]*t[3]} = ${t[3]}.`};});
+Zr(2,K1,()=>{const t=tv3(),A=[ri(-3,3),ri(-3,3),ri(-3,3)],B=A.map((x,i)=>x+t[i]);return{q:`იპოვე მანძილი A${V3(...A)} და B${V3(...B)} წერტილებს შორის.`,a:String(t[3]),w:wn(t[3],[t[3]*t[3],t[3]+1,t[3]-1,Math.abs(t[0])+Math.abs(t[1])+Math.abs(t[2])],x=>x>0),
+  ex:`|AB| = √(${t[0]*t[0]} + ${t[1]*t[1]} + ${t[2]*t[2]}) = ${t[3]}.`};});
+Zr(2,K1,()=>{const t=pick(T2),x0=ri(-3,3),y0=ri(-3,3),p=t[0],q=t[1],r=t[2];return{q:`სამკუთხედის წვეროებია A(${cn(x0)}; ${cn(y0)}), B(${cn(x0+p)}; ${cn(y0+q)}), C(${cn(x0+p)}; ${cn(y0)}). იპოვე სამკუთხედის პერიმეტრი.`,a:String(p+q+r),w:wn(p+q+r,[p+q,p*q/2,2*(p+q),r*r,p+q+r+1],x=>x>0&&Number.isInteger(x)),
+  ex:`AC = ${p}, BC = ${q}, AB = √(${p*p} + ${q*q}) = ${r}. პერიმეტრი ${p+q+r}.`};});
+Zr(3,K1,()=>{const x1=ri(-4,2),y1=ri(1,5),x2=ri(x1+1,6),y2=ri(-5,-1),ax=pick([0,1]),
+  num=ax?(x2*x2+y2*y2-x1*x1-y1*y1):0;
+ // Ox: (x-x1)²+y1² = (x-x2)²+y2²  =>  x = (x2²+y2²-x1²-y1²)/(2(x2-x1))
+ const den=2*(x2-x1),X=(x2*x2+y2*y2-x1*x1-y1*y1)/den;if(!Number.isInteger(X))return null;
+ return{q:`Ox ღერძზე იპოვე წერტილი, რომელიც A(${cn(x1)}; ${cn(y1)}) და B(${cn(x2)}; ${cn(y2)}) წერტილებიდან ერთნაირად არის დაშორებული.`,a:V2(X,0),w:wv([X,0],[[X+1,0],[-X,0],[0,X],[X-1,0]]),
+  ex:`(x − ${cn(x1)})² + ${y1*y1} = (x − ${cn(x2)})² + ${y2*y2}; აქედან x = ${cn(X)}.`};});
+Zr(3,K1,()=>{const a=rv(5),b=rv(4);if(!nz(a))return null;const c=[ri(-3,3),ri(-3,3)];if(!c[0]||!c[1])return null;
+ return{q:`${vv('a',a)} და ⟦b⟧(x ${c[0]>=0?'+ '+c[0]:'− '+(-c[0])}; y ${c[1]>=0?'+ '+c[1]:'− '+(-c[1])}) ვექტორები ტოლია. იპოვე x და y.`,a:`x = ${cn(a[0]-c[0])}, y = ${cn(a[1]-c[1])}`,
+  w:wz(`x = ${cn(a[0]-c[0])}, y = ${cn(a[1]-c[1])}`,[`x = ${cn(a[0]+c[0])}, y = ${cn(a[1]+c[1])}`,`x = ${cn(a[0])}, y = ${cn(a[1])}`,`x = ${cn(a[1]-c[1])}, y = ${cn(a[0]-c[0])}`],i=>`x = ${cn(a[0]-c[0]+i+1)}, y = ${cn(a[1]-c[1])}`),
+  ex:`ტოლ ვექტორებს შესაბამისი კოორდინატები ტოლი აქვთ: x ${c[0]>=0?'+ '+c[0]:'− '+(-c[0])} = ${cn(a[0])}, y ${c[1]>=0?'+ '+c[1]:'− '+(-c[1])} = ${cn(a[1])}.`};});
+Zr(3,K1,()=>{const o=pick([[3,'x = 3 ან x = −4'],[20,'x = 20 ან x = −21']]),r=o[0]===3?5:29,a=o[1];
+ return{q:`⟦a⟧(x; x + 1) ვექტორის სიგრძეა ${r}. იპოვე x.`,a,w:o[0]===3?['x = 3','x = 4 ან x = −3','x = 5'].map(s=>s):['x = 20','x = 21 ან x = −20','x = 29'],
+  ex:`x² + (x + 1)² = ${r*r}; 2x² + 2x − ${r*r-1} = 0; ამონახსნებია ${o[1]}.`};});
+
+/* ============ K2: მოქმედებები ვექტორებზე ============ */
+Zr(1,K2,()=>{const a=rv(5),b=rv(5),p=Math.random()<.5;const r=p?[a[0]+b[0],a[1]+b[1]]:[a[0]-b[0],a[1]-b[1]];
+ return{q:`${vv('a',a)}, ${vv('b',b)}. იპოვე ⟦a⟧ ${p?'+':'−'} ⟦b⟧.`,a:V2(...r),w:wv(r,[p?[a[0]-b[0],a[1]-b[1]]:[a[0]+b[0],a[1]+b[1]],[b[0]-a[0],b[1]-a[1]],[a[0]*b[0],a[1]*b[1]],[r[1],r[0]]]),
+  ex:`კოორდინატები ცალ-ცალკე ${p?'ვკრიბოთ':'ვაკლოთ'}: ${V2(...r)}.`};});
+Zr(1,K2,()=>{const a=rv(5),l=pick([2,3,-2,-3,4]);if(!nz(a))return null;const r=[l*a[0],l*a[1]];
+ return{q:`${vv('a',a)}. იპოვე ${cn(l)}⟦a⟧.`,a:V2(...r),w:wv(r,[[a[0]+l,a[1]+l],[-r[0],-r[1]],[a[0]*l,a[1]],[r[1],r[0]]]),ex:`ყველა კოორდინატი ${cn(l)}-ზე გავამრავლოთ: ${V2(...r)}.`};});
+Zr(1,K2,()=>{const a=[ri(-4,4),ri(-4,4),ri(-4,4)],b=[ri(-4,4),ri(-4,4),ri(-4,4)],r=a.map((x,i)=>x+b[i]);
+ return{q:`${vv('a',a)}, ${vv('b',b)}. იპოვე ⟦a⟧ + ⟦b⟧.`,a:V3(...r),w:wv(r,[a.map((x,i)=>x-b[i]),a.map((x,i)=>b[i]-x),[r[0],r[1],-r[2]]]),ex:`კოორდინატები ცალ-ცალკე ვკრიბოთ: ${V3(...r)}.`};});
+Zr(2,K2,()=>{const a=rv(5),b=rv(5),m=ri(2,4),n=ri(2,3),r=[m*a[0]-n*b[0],m*a[1]-n*b[1]];
+ return{q:`${vv('a',a)}, ${vv('b',b)}. იპოვე ${m}⟦a⟧ − ${n}⟦b⟧.`,a:V2(...r),w:wv(r,[[m*a[0]+n*b[0],m*a[1]+n*b[1]],[n*a[0]-m*b[0],n*a[1]-m*b[1]],[m*a[0]-b[0],m*a[1]-b[1]],[r[1],r[0]]]),
+  ex:`${m}⟦a⟧ = ${V2(m*a[0],m*a[1])}, ${n}⟦b⟧ = ${V2(n*b[0],n*b[1])}; სხვაობა ${V2(...r)}.`};});
+Zr(2,K2,()=>{const t=tv(),a=rv(5),b=[t[0]-a[0],t[1]-a[1]];return{q:`${vv('a',a)}, ${vv('b',b)}. იპოვე |⟦a⟧ + ⟦b⟧|.`,a:String(t[2]),w:wn(t[2],[Math.abs(t[0])+Math.abs(t[1]),t[2]*t[2],t[2]+1,t[2]-1,t[2]+2],x=>x>0),
+  ex:`⟦a⟧ + ⟦b⟧ = ${V2(t[0],t[1])}, სიგრძე √(${t[0]*t[0]} + ${t[1]*t[1]}) = ${t[2]}.`};});
+Zr(2,K2,()=>{const t=tv(),g=gcd(Math.abs(t[0]),Math.abs(t[1]));
+ const ans='('+frs(t[0],t[2])+'; '+frs(t[1],t[2])+')';const wv2=[[t[0],t[1]],[t[1],t[0]],[-t[0],t[1]]].map(v=>'('+frs(v[0],t[2])+'; '+frs(v[1],t[2])+')');
+ return{q:`იპოვე ${vv('a',[t[0],t[1]])} ვექტორის მიმართულების ერთეულოვანი ვექტორი.`,a:ans,w:wz(ans,[...wv2,'('+frs(t[0],t[2]*t[2])+'; '+frs(t[1],t[2]*t[2])+')','('+frs(t[0],t[0]+t[1]||1)+'; '+frs(t[1],t[0]+t[1]||1)+')'],i=>'('+frs(t[0],t[2]+i+1)+'; '+frs(t[1],t[2]+i+1)+')'),
+  ex:`|⟦a⟧| = ${t[2]}, ამიტომ ⟦e⟧ = ⟦a⟧ / ${t[2]} = ${ans}.`};});
+Zr(2,K2,()=>{const a=[ri(1,5)*rs(),ri(1,5)*rs()],l=pick([-3,-2,2,3,4]),b=[l*a[0],l*a[1]];
+ return{q:`${vv('a',a)}, ${vv('b',b)} და ⟦b⟧ = λ⟦a⟧. იპოვე λ.`,a:'λ = '+cn(l),w:wz('λ = '+cn(l),['λ = '+cn(-l),'λ = '+frs(1,l),'λ = '+cn(l+1)],i=>'λ = '+cn(l+2+i)),ex:`${cn(b[0])} = λ · ${cn(a[0])}, ამიტომ λ = ${l}.`};});
+Zr(2,K2,()=>{const a=rv(5),b=rv(5),x=[2*b[0]-a[0],2*b[1]-a[1]];return{q:`⟦x⟧ + ⟦a⟧ = 2⟦b⟧, სადაც ${vv('a',a)}, ${vv('b',b)}. იპოვე ⟦x⟧.`,a:V2(...x),w:wv(x,[[2*b[0]+a[0],2*b[1]+a[1]],[a[0]-2*b[0],a[1]-2*b[1]],[b[0]-a[0],b[1]-a[1]]]),ex:`⟦x⟧ = 2⟦b⟧ − ⟦a⟧ = ${V2(...x)}.`};});
+Zr(3,K2,()=>{const b=[ri(1,3),ri(1,3)],c=[ri(1,3),-ri(1,3)];if(b[0]*c[1]-b[1]*c[0]===0)return null;
+ const l=ri(-3,3),m=ri(-3,3);if(!l||!m)return null;const a=[l*b[0]+m*c[0],l*b[1]+m*c[1]],s=`λ = ${cn(l)}, μ = ${cn(m)}`;
+ return{q:`${vv('a',a)} ვექტორი დაშალე ${vv('b',b)} და ${vv('c',c)} ვექტორებით: ⟦a⟧ = λ⟦b⟧ + μ⟦c⟧. იპოვე λ და μ.`,a:s,w:wz(s,[`λ = ${cn(m)}, μ = ${cn(l)}`,`λ = ${cn(-l)}, μ = ${cn(-m)}`,`λ = ${cn(l)}, μ = ${cn(-m)}`,`λ = ${cn(l+1)}, μ = ${cn(m)}`],i=>`λ = ${cn(l)}, μ = ${cn(m+i+1)}`),
+  ex:`კოორდინატებით: ${cf(b[0],'λ')} ${c[0]<0?'−':'+'} ${cf(Math.abs(c[0]),'μ')} = ${cn(a[0])} და ${cf(b[1],'λ')} ${c[1]<0?'−':'+'} ${cf(Math.abs(c[1]),'μ')} = ${cn(a[1])}. ამოხსნა: ${s}.`};});
+Zr(3,K2,()=>{const q=pick([[3,4,5],[5,12,13],[6,8,10],[8,6,10],[7,24,25]]),a=q[0],b=q[1],r=q[2],ps=Math.random()<.5;
+ return{q:`⟦a⟧ ⟂ ⟦b⟧, |⟦a⟧| = ${a}, |⟦b⟧| = ${b}. იპოვე |⟦a⟧ ${ps?'+':'−'} ⟦b⟧|.`,a:String(r),w:wn(r,[a+b,Math.abs(a-b),r*r,r+1,r-1],x=>x>0),ex:`მართობულებისთვის ჯამისა და სხვაობის სიგრძე ერთნაირია: √(${a*a} + ${b*b}) = ${r}.`};});
+Zr(3,K2,()=>{const t=pick([[3,4,5],[6,8,10],[5,12,13]]),k=ri(2,4),L=t[2]*k,ans=`(${cn(t[0]*k)}; ${cn(t[1]*k)})`;
+ return{q:`იპოვე ${vv('a',[t[0],t[1]])} ვექტორის თანამიმართული ვექტორი, რომლის სიგრძე ${L}-ია.`,a:ans,w:wv([t[0]*k,t[1]*k],[[-t[0]*k,-t[1]*k],[t[0]*L/t[2]*0+t[0]*L,t[1]*L],[t[1]*k,t[0]*k],[t[0]+k,t[1]+k]]),ex:`|⟦a⟧| = ${t[2]}, ამიტომ ⟦a⟧ უნდა გავამრავლოთ ${k}-ზე: ${ans}.`};});
+
+/* ============ K3: ვექტორები გეომეტრიაში ============ */
+Zr(1,K3,()=>{const A=[ri(-4,4)*2,ri(-4,4)*2],B=[ri(-4,4)*2,ri(-4,4)*2],M=[(A[0]+B[0])/2,(A[1]+B[1])/2];if(A[0]===B[0]&&A[1]===B[1])return null;
+ return{q:`იპოვე AB მონაკვეთის შუაწერტილი, თუ A${V2(...A)}, B${V2(...B)}.`,a:V2(...M),w:wv(M,[[A[0]+B[0],A[1]+B[1]],[(A[0]-B[0])/2,(A[1]-B[1])/2],[M[1],M[0]]]),ex:`შუაწერტილი: ((${sj(A[0],B[0])}) / 2; (${sj(A[1],B[1])}) / 2) = ${V2(...M)}.`};});
+Zr(1,K3,()=>{const A=[ri(-3,3)*2,ri(-3,3)*2,ri(-3,3)*2],B=[ri(-3,3)*2,ri(-3,3)*2,ri(-3,3)*2],M=A.map((x,i)=>(x+B[i])/2);
+ return{q:`იპოვე AB მონაკვეთის შუაწერტილი, თუ A${V3(...A)}, B${V3(...B)}.`,a:V3(...M),w:wv(M,[A.map((x,i)=>x+B[i]),A.map((x,i)=>(x-B[i])/2),[M[0],M[1],-M[2]]]),ex:`თითოეული კოორდინატის საშუალო არითმეტიკულია: ${V3(...M)}.`};});
+Zr(1,K3,()=>{const A=rv(5),M=rv(5),B=[2*M[0]-A[0],2*M[1]-A[1]];return{q:`M${V2(...M)} არის AB-ს შუაწერტილი და A${V2(...A)}. იპოვე B.`,a:V2(...B),w:wv(B,[[M[0]-A[0],M[1]-A[1]],[(A[0]+M[0])/2|0,(A[1]+M[1])/2|0],[2*A[0]-M[0],2*A[1]-M[1]]]),ex:`B = 2M − A = ${V2(...B)}.`};});
+Zr(2,K3,()=>{const A=rv(4),B=rv(4),C=rv(5),D=[A[0]+C[0]-B[0],A[1]+C[1]-B[1]];if(B[0]===C[0]&&B[1]===C[1]||A[0]===B[0]&&A[1]===B[1])return null;
+ return{q:`ABCD პარალელოგრამია: A${V2(...A)}, B${V2(...B)}, C${V2(...C)}. იპოვე D (⟦AB⟧ = ⟦DC⟧).`,a:V2(...D),w:wv(D,[[B[0]+C[0]-A[0],B[1]+C[1]-A[1]],[A[0]+B[0]-C[0],A[1]+B[1]-C[1]],[A[0]+B[0]+C[0],A[1]+B[1]+C[1]]]),ex:`D = A + C − B = ${V2(...D)}.`};});
+Zr(2,K3,()=>{const G=rv(4),A=rv(5),B=rv(5),C=[3*G[0]-A[0]-B[0],3*G[1]-A[1]-B[1]];
+ return{q:`სამკუთხედის ორი წვეროა A${V2(...A)}, B${V2(...B)}, ცენტროიდია G${V2(...G)}. იპოვე C.`,a:V2(...C),w:wv(C,[[G[0]-A[0]-B[0],G[1]-A[1]-B[1]],[2*G[0]-A[0]-B[0],2*G[1]-A[1]-B[1]],[A[0]+B[0]-3*G[0],A[1]+B[1]-3*G[1]]]),ex:`G = (A + B + C) / 3, ამიტომ C = 3G − A − B = ${V2(...C)}.`};});
+Zr(2,K3,()=>{const A=rv(4),B=rv(4),C=rv(4),sx=A[0]+B[0]+C[0],sy=A[1]+B[1]+C[1];if(sx%3||sy%3)return null;if([[A,B],[B,C],[A,C]].some(q=>q[0][0]===q[1][0]&&q[0][1]===q[1][1]))return null;const G=[sx/3,sy/3];
+ return{q:`იპოვე A${V2(...A)}, B${V2(...B)}, C${V2(...C)} წვეროებიანი სამკუთხედის ცენტროიდი.`,a:V2(...G),w:wv(G,[[sx/2|0,sy/2|0],[sx,sy],[G[0],-G[1]],[G[1],G[0]]]),ex:`G = ((${sj(A[0],B[0],C[0])}) / 3; (${sj(A[1],B[1],C[1])}) / 3) = ${V2(...G)}.`};});
+Zr(2,K3,()=>{const m=ri(1,2),n=ri(1,2),k=m+n,A=rv(4),d=rv(3),B=[A[0]+k*d[0],A[1]+k*d[1]],K=[A[0]+m*d[0],A[1]+m*d[1]];if(!nz(d))return null;
+ return{q:`K წერტილი AB მონაკვეთს ყოფს AK : KB = ${m} : ${n} შეფარდებით. A${V2(...A)}, B${V2(...B)}. იპოვე K.`,a:V2(...K),w:wv(K,[[A[0]+n*d[0],A[1]+n*d[1]],[(A[0]+B[0])/2|0,(A[1]+B[1])/2|0],[B[0]-m*d[0]-n*d[0]*0,B[1]-m*d[1]]]),ex:`K = A + ${m}/${k} · ⟦AB⟧ = ${V2(...K)}.`};});
+Zr(3,K3,()=>{const t=pick([[3,4,5],[6,8,10],[5,12,13],[8,6,10]]),D=[ri(-3,3),ri(-3,3)],u=[ri(-3,3),ri(-3,3)];if(!nz(u))return null;
+ // A(0;0) -> D = t*? ; medians: AD, D midpoint BC
+ const A=[D[0]-t[0],D[1]-t[1]],B=[D[0]+u[0],D[1]+u[1]],C=[D[0]-u[0],D[1]-u[1]];
+ return{q:`სამკუთხედის წვეროებია A${V2(...A)}, B${V2(...B)}, C${V2(...C)}. იპოვე A წვეროდან გავლებული მედიანის სიგრძე.`,a:String(t[2]),w:wn(t[2],[t[0]+t[1],t[2]*t[2],Math.abs(t[0]),t[2]+1,t[2]-1],x=>x>0),
+  ex:`BC-ს შუაწერტილია D${V2(...D)}; |AD| = √(${t[0]*t[0]} + ${t[1]*t[1]}) = ${t[2]}.`};});
+Zr(3,K3,()=>{const a=ri(3,8)*2,b=ri(1,6)*2;if(a<=b)return null;return{q:`ABCD ტრაპეციაში AD ∥ BC, AD = ${a}, BC = ${b}. იპოვე შუახაზის სიგრძე.`,a:String((a+b)/2),w:wn((a+b)/2,[a+b,a-b,(a-b)/2,Math.sqrt(a*b)|0,(a+b)/2+1],x=>x>0&&Number.isInteger(x)),ex:`⟦MN⟧ = (⟦AD⟧ + ⟦BC⟧) / 2, ამიტომ MN = (${a} + ${b}) / 2 = ${(a+b)/2}.`};});
+Zr(3,K3,()=>{const A=[0,0],B=[ri(2,5)*2,ri(1,3)*2],D=[ri(-2,2)*2,ri(2,4)*2],C=[B[0]+D[0],B[1]+D[1]],O=[C[0]/2,C[1]/2];
+ return{q:`ABCD პარალელოგრამია: A(0; 0), B${V2(...B)}, D${V2(...D)}. იპოვე დიაგონალების გადაკვეთის წერტილი.`,a:V2(...O),w:wv(O,[[C[0],C[1]],[(B[0]+D[0])/4,(B[1]+D[1])/4].map(x=>Math.round(x)),[B[0]/2,B[1]/2],[D[0]/2,D[1]/2]]),ex:`C = B + D = ${V2(...C)}; გადაკვეთის წერტილი AC-ს შუაწერტილია: ${V2(...O)}.`};});
+
+/* ============ K4: სკალარული ნამრავლი და კუთხე ============ */
+Zr(1,K4,()=>{const a=rv(5),b=rv(5),d=dot(a,b);return{q:`${vv('a',a)}, ${vv('b',b)}. იპოვე ⟦a⟧ · ⟦b⟧.`,a:cn(d),w:wn(d,[a[0]*b[1]+a[1]*b[0],a[0]*b[0]-a[1]*b[1],a[0]+b[0]+a[1]+b[1],-d,a[0]*b[0],d+1],x=>true),
+  ex:`⟦a⟧ · ⟦b⟧ = ${pn(a[0])} · ${pn(b[0])} + ${pn(a[1])} · ${pn(b[1])} = ${cn(d)}.`};});
+Zr(1,K4,()=>{const a=ri(2,6)*2,b=ri(2,6),o=pick([[60,.5],[120,-.5],[90,0],[0,1],[180,-1]]),r=a*b*o[1];
+ return{q:`|⟦a⟧| = ${a}, |⟦b⟧| = ${b}, კუთხე მათ შორის ${o[0]}°. იპოვე ⟦a⟧ · ⟦b⟧.`,a:cn(r),w:wn(r,[a*b,-a*b,a*b/2,-a*b/2,0,a+b,r+1],x=>true),ex:`⟦a⟧ · ⟦b⟧ = |⟦a⟧| · |⟦b⟧| · cos ${o[0]}° = ${cn(r)}.`};});
+Zr(1,K4,()=>{const t=tv(),a=[t[0],t[1]],b=[-t[1]*pick([1,2]),t[0]*pick([1,2])];return{q:`${vv('a',a)}, ${vv('b',b)}. იპოვე ⟦a⟧ · ⟦b⟧ და თქვი, ვექტორები მართობულია თუ არა.`,
+  a:`0 — მართობულია`,w:[`${cn(t[0]*t[1]+t[1]*t[0])} — არა`,`${cn(t[2])} — არა`,'0 — პარალელურია'],ex:`⟦a⟧ · ⟦b⟧ = 0, ამიტომ ვექტორები მართობულია.`};});
+Zr(2,K4,()=>{const a=tv(),b=tv(),d=a[0]*b[0]+a[1]*b[1],den=a[2]*b[2],ans=frs(d,den);
+ return{q:`იპოვე cos φ ${vv('a',[a[0],a[1]])} და ${vv('b',[b[0],b[1]])} ვექტორებს შორის.`,a:ans,w:wz(ans,[frs(-d,den),frs(d,den*2),frs(d+1,den),frs(den,Math.abs(d)||1),frs(d,a[2]+b[2])],i=>frs(d+i+1,den)),
+  ex:`cos φ = ${cn(d)} / (${a[2]} · ${b[2]}) = ${ans}.`};});
+Zr(2,K4,()=>{const a=ri(3,9),b=ri(2,7);return{q:`|⟦a⟧| = ${a}, |⟦b⟧| = ${b}. იპოვე (⟦a⟧ + ⟦b⟧) · (⟦a⟧ − ⟦b⟧).`,a:cn(a*a-b*b),w:wn(a*a-b*b,[a*a+b*b,(a-b)*(a-b),(a+b)*(a+b),a*a-b*b+1,-(a*a-b*b)],x=>true),ex:`(⟦a⟧ + ⟦b⟧) · (⟦a⟧ − ⟦b⟧) = |⟦a⟧|² − |⟦b⟧|² = ${a*a} − ${b*b} = ${cn(a*a-b*b)}.`};});
+Zr(2,K4,()=>{const o=pick([[3,5,60,49],[5,3,60,49],[7,8,60,169],[8,7,60,169],[3,8,120,49],[8,3,120,49],[5,8,120,49],[7,15,120,169]]),a=o[0],b=o[1],r=Math.sqrt(o[3]);
+ return{q:`|⟦a⟧| = ${a}, |⟦b⟧| = ${b}, კუთხე მათ შორის ${o[2]}°. იპოვე |⟦a⟧ + ⟦b⟧|.`,a:String(o[2]===60?r:Math.round(Math.sqrt(a*a+b*b-a*b))),w:wn(o[2]===60?r:Math.round(Math.sqrt(a*a+b*b-a*b)),[a+b,Math.abs(a-b),r*r,Math.round(Math.sqrt(a*a+b*b)),r+1,r-1],x=>x>0),
+  ex:o[2]===60?`|⟦a⟧ + ⟦b⟧|² = ${a*a} + ${b*b} + 2 · ${a} · ${b} · ½ = ${a*a+b*b+a*b}, ამიტომ სიგრძეა ${r}.`:`|⟦a⟧ + ⟦b⟧|² = ${a*a} + ${b*b} + 2 · ${a} · ${b} · (−½) = ${a*a+b*b-a*b}.`};});
+Zr(2,K4,()=>{const F=[ri(1,6),ri(-4,6)],s=[ri(2,6),ri(-3,5)],w=dot(F,s);return{q:`სხეულზე მოქმედებს ძალა ⟦F⟧${V2(...F)} (ნ), გადაადგილება ⟦s⟧${V2(...s)} (მ). იპოვე შესრულებული მუშაობა (ჯ).`,a:cn(w),w:wn(w,[F[0]*s[1]+F[1]*s[0],-w,F[0]*s[0],w+1,w-1],x=>true),ex:`A = ⟦F⟧ · ⟦s⟧ = ${pn(F[0])} · ${pn(s[0])} + ${pn(F[1])} · ${pn(s[1])} = ${cn(w)} ჯ.`};});
+Zr(2,K4,()=>{const k=ri(-4,4),b=rv(5),a1=ri(1,4),a2=ri(-4,4),v=a1*b[0]+a2*b[1];if(!a1)return null;
+ return{q:`⟦a⟧(k; ${cn(a2)}) და ${vv('b',b)} ვექტორების სკალარული ნამრავლია ${cn(v)}. იპოვე k.`,a:'k = '+cn(a1),w:wz('k = '+cn(a1),['k = '+cn(-a1),'k = '+cn(a1+1),'k = '+cn(v),'k = '+cn(a1-1)],i=>'k = '+cn(a1+i+2)),
+  ex:`k · ${cn(b[0])} + ${cn(a2)} · ${cn(b[1])} = ${cn(v)}; k = ${cn(a1)}.`};});
+Zr(3,K4,()=>{const a=ri(2,5),b=ri(2,5),d=ri(-3,3),e1=2*a*a+5*d-3*b*b;return{q:`|⟦a⟧| = ${a}, |⟦b⟧| = ${b}, ⟦a⟧ · ⟦b⟧ = ${cn(d)}. იპოვე (2⟦a⟧ − ⟦b⟧) · (⟦a⟧ + 3⟦b⟧).`,a:cn(e1),
+  w:wn(e1,[2*a*a-3*b*b,2*a*a+7*d-3*b*b,2*a*a+5*d+3*b*b,2*a*a-5*d-3*b*b,e1+1],x=>true),ex:`2|⟦a⟧|² + 5⟦a⟧ · ⟦b⟧ − 3|⟦b⟧|² = ${sj(2*a*a,5*d,-3*b*b)} = ${cn(e1)}.`};});
+Zr(3,K4,()=>{for(let i=0;i<300;i++){const a=ri(1,6),b=ri(1,6),p=ri(1,3),q=ri(1,3),neg=Math.random()<.5,s=p*p*a*a+q*q*b*b-(neg?1:-1)*p*q*a*b*(-1)*(-1)*(1)*1;
+  // |p a - q b|^2 = p²a²+q²b²-2pq a b cos60 = p²a²+q²b²-pq a b ; |p a + q b|^2 = ... + pq a b
+  const v=neg?p*p*a*a+q*q*b*b-p*q*a*b:p*p*a*a+q*q*b*b+p*q*a*b,r=issq(v);if(r>0&&r<60)
+   return{q:`|⟦a⟧| = ${a}, |⟦b⟧| = ${b}, კუთხე მათ შორის 60°. იპოვე |${p===1?'':p}⟦a⟧ ${neg?'−':'+'} ${q===1?'':q}⟦b⟧|.`,a:String(r),w:wn(r,[p*a+q*b,Math.abs(p*a-q*b),v,r+1,r-1,r+2],x=>x>0),
+    ex:`|${p===1?'':p}⟦a⟧ ${neg?'−':'+'} ${q===1?'':q}⟦b⟧|² = ${p*p*a*a} + ${q*q*b*b} ${neg?'−':'+'} ${p*q*a*b} = ${v}, ამიტომ სიგრძეა ${r}.`};}return null;});
+Zr(3,K4,()=>{const p=ri(2,6),q=ri(2,6),o=Math.random()<.5;return{q:`იპოვე ∠A, თუ A(0; 0), B(${2*p}; 0), C(${o?'':'−'}${q}; ${q}).`,a:o?'45°':'135°',w:o?['30°','60°','90°']:['120°','150°','45°'],ex:`⟦AB⟧(${2*p}; 0), ⟦AC⟧(${o?'':'−'}${q}; ${q}); cos A = ${o?'':'−'}√2 / 2, ამიტომ ∠A = ${o?45:135}°.`};});
+
+/* ============ K5: პარალელურობა და მართობულობა ============ */
+Zr(1,K5,()=>{const a=[ri(1,4)*rs(),ri(1,4)*rs()],l=pick([-2,2,3,-3]),b=[l*a[0],l*a[1]];const o=[[a[1],-a[0]],[a[0]+1,a[1]],[a[1]*l,a[0]*l]].filter(v=>!(v[0]*a[1]-v[1]*a[0]===0));if(o.length<3)return null;
+ return{q:`რომელია ${vv('a',a)} ვექტორის პარალელური?`,a:V2(...b),w:wv(b,o),ex:`პარალელურია ის, რომლის კოორდინატები პროპორციულია: ${V2(...b)} = ${l} · ⟦a⟧.`};});
+Zr(1,K5,()=>{const a=[ri(1,5)*rs(),ri(1,5)*rs()],b=[-a[1]*pick([1,2]),a[0]*pick([1,2])];const o=[[a[0],a[1]],[a[1],a[0]],[a[0]+b[0],a[1]-b[1]]].filter(v=>dot(v,a)!==0);if(o.length<3)return null;
+ return{q:`რომელია ${vv('a',a)} ვექტორის მართობული?`,a:V2(...b),w:wv(b,o),ex:`მართობულობისთვის სკალარული ნამრავლი 0 უნდა იყოს: ${pn(a[0])} · ${pn(b[0])} + ${pn(a[1])} · ${pn(b[1])} = 0.`};});
+Zr(1,K5,()=>{const p=ri(1,4)*rs(),q=ri(1,4)*rs(),l=pick([-3,-2,2,3]);return{q:`⟦a⟧(${cn(p)}; ${cn(q)}) ∥ ⟦b⟧(k; ${cn(l*q)}). იპოვე k.`,a:'k = '+cn(l*p),w:wz('k = '+cn(l*p),['k = '+cn(-l*p),'k = '+cn(p+l),'k = '+cn(l*q),'k = '+cn(p*q)],i=>'k = '+cn(l*p+i+1)),ex:`⟦b⟧ = ${cf(l,'⟦a⟧')}, ამიტომ k = ${pn(l)} · ${pn(p)} = ${cn(l*p)}.`};});
+Zr(2,K5,()=>{const p=ri(1,4)*rs(),k0=ri(1,5)*rs(),m=pick([2,3,4]),n=pick([-3,-2,-1,1,2,3]);if(!p)return null;// a(p;k) ⟂ b(m*k? ...)
+ const q=ri(1,4)*rs(),pp=ri(1,4)*rs(),nn=pp*pick([1,2,-1,-2]),x=-q*nn/pp;if(!Number.isInteger(x))return null;
+ return{q:`⟦a⟧(${cn(pp)}; ${cn(q)}) ⟂ ⟦b⟧(x; ${cn(nn)}). იპოვე x.`,a:'x = '+cn(x),w:wz('x = '+cn(x),['x = '+cn(-x),'x = '+cn(x+1),'x = '+cn(q*nn),'x = '+cn(x-1)],i=>'x = '+cn(x+i+2)),ex:`${cn(pp)}x + ${cn(q)} · ${cn(nn)} = 0, ამიტომ x = ${cn(x)}.`};});
+Zr(2,K5,()=>{const x=ri(-4,4),a=[ri(1,4)*rs(),ri(1,4)*rs(),ri(1,3)*rs()];let b1=ri(-3,3),b2=ri(-3,3);const need=-(a[0]*b1+a[1]*b2);if(need%a[2])return null;const z=need/a[2];
+ return{q:`⟦a⟧${V3(...a)} ⟂ ⟦b⟧(${cn(b1)}; ${cn(b2)}; z). იპოვე z.`,a:'z = '+cn(z),w:wz('z = '+cn(z),['z = '+cn(-z),'z = '+cn(z+1),'z = '+cn(need),'z = '+cn(z-1)],i=>'z = '+cn(z+i+2)),ex:`${sj(a[0]*b1,a[1]*b2)}${a[2]<0?' − '+cf(-a[2],'z'):' + '+cf(a[2],'z')} = 0, ამიტომ z = ${cn(z)}.`};});
+Zr(2,K5,()=>{const A=rv(3),d=[ri(1,3),ri(1,3)*rs()],B=[A[0]+d[0],A[1]+d[1]],k=ri(2,4),y=B[1]+d[1]*k;return{q:`A${V2(...A)}, B${V2(...B)}, C(${cn(B[0]+d[0]*k)}; y) ერთ წრფეზეა. იპოვე y.`,a:'y = '+cn(y),w:wz('y = '+cn(y),['y = '+cn(y+d[1]),'y = '+cn(B[1]+k),'y = '+cn(-y),'y = '+cn(y-d[1])],i=>'y = '+cn(y+i+2)),ex:`⟦AB⟧${V2(...d)}, ⟦BC⟧(${d[0]*k}; y${B[1]<0?' + '+(-B[1]):B[1]>0?' − '+B[1]:''}) ∥ ⟦AB⟧, ამიტომ y = ${cn(y)}.`};});
+Zr(2,K5,()=>{const lab=shuf(['A','B','C']),P=rv(4),u=[ri(1,3)*rs(),ri(1,3)*rs()],w=[-u[1]*pick([1,2]),u[0]*pick([1,2])],Q=[P[0]+u[0],P[1]+u[1]],R=[P[0]+w[0],P[1]+w[1]],idx=ri(0,2),pts=[null,null,null];pts[idx]=P;let free=[0,1,2].filter(i=>i!==idx);pts[free[0]]=Q;pts[free[1]]=R;
+ const ans=lab[idx];return{q:`სამკუთხედის წვეროებია ${lab[0]}${V2(...pts[0])}, ${lab[1]}${V2(...pts[1])}, ${lab[2]}${V2(...pts[2])}. რომელი წვეროა მართი კუთხის წვერო?`,a:ans,w:[...lab.filter(x=>x!==ans),'მართი კუთხე არ არის'],ex:`${ans} წვეროდან გამოსული ვექტორების სკალარული ნამრავლი 0-ია.`};});
+Zr(3,K5,()=>{const a=pick([[3,4],[5,12],[6,8],[8,15],[4,3]]),L=Math.hypot(a[0],a[1]),f=(x,y)=>'('+frs(x,L)+'; '+frs(y,L)+')',ans=f(a[1],-a[0]);
+ return{q:`იპოვე ${vv('a',a)} ვექტორის მართობული ერთეულოვანი ვექტორი, რომლის პირველი კოორდინატი დადებითია.`,a:ans,w:[f(a[0],a[1]),f(a[1],a[0]),f(-a[1],a[0])],ex:`მართობულია (${a[1]}; ${cn(-a[0])}); სიგრძე ${L}, ამიტომ ერთეულოვანია ${ans}.`};});
+Zr(3,K5,()=>{const o=pick([[2,8,4],[3,12,6],[1,9,3],[2,18,6],[4,9,6]]);const s='m = ±'+o[2];return{q:`⟦a⟧(${o[0]}; m) ∥ ⟦b⟧(m; ${o[1]}). იპოვე m.`,a:s,w:wz(s,['m = '+o[2],'m = ±'+(o[0]*o[1]),'m = ±'+(o[2]+1),'m = '+(o[0]*o[1])],i=>'m = ±'+(o[2]+2+i)),ex:`${o[0]}·${o[1]} − m·m = 0, ამიტომ m² = ${o[2]*o[2]}, m = ±${o[2]}.`};});
+Zr(3,K5,()=>{const o=pick([3,4,5,6]),s='m = ±'+o;return{q:`⟦a⟧(m; 1) ⟂ ⟦b⟧(m; −${o*o}). იპოვე m.`,a:s,w:wz(s,['m = '+o,'m = ±'+o*o,'m = '+o*o,'m = ±'+(o+1)],i=>'m = ±'+(o+2+i)),ex:`m² − ${o*o} = 0, ამიტომ m = ±${o}.`};});
+Zr(3,K5,()=>{const a1=ri(1,3),m=ri(-4,4)||2,l=pick([2,3,-2]),a3=ri(1,3)*rs(),n=l*a3;return{q:`⟦a⟧(${a1}; m; ${cn(a3)}) ∥ ⟦b⟧(${l*a1}; ${cn(l*m)}; n). იპოვე m და n.`,a:`m = ${cn(m)}, n = ${cn(n)}`,w:wz(`m = ${cn(m)}, n = ${cn(n)}`,[`m = ${cn(m)}, n = ${cn(-n)}`,`m = ${cn(-m)}, n = ${cn(n)}`,`m = ${cn(l*m)}, n = ${cn(n)}`],i=>`m = ${cn(m)}, n = ${cn(n+i+1)}`),ex:`λ = ${l*a1} / ${a1} = ${l}; m = ${cn(l*m)} / ${l} = ${cn(m)}, n = ${l} · ${pn(a3)} = ${cn(n)}.`};});
+
+/* ============ K6: ვექტორები სივრცეში ============ */
+Zr(1,K6,()=>{const a=[ri(-4,4),ri(-4,4),ri(-4,4)],b=[ri(-4,4),ri(-4,4),ri(-4,4)],d=dot(a,b);return{q:`${vv('a',a)}, ${vv('b',b)}. იპოვე ⟦a⟧ · ⟦b⟧.`,a:cn(d),w:wn(d,[a[0]*b[0]+a[1]*b[1],-d,a[0]+b[0]+a[1]+b[1]+a[2]+b[2],d+1,d-1,d+2],x=>true),ex:`${pn(a[0])} · ${pn(b[0])} + ${pn(a[1])} · ${pn(b[1])} + ${pn(a[2])} · ${pn(b[2])} = ${cn(d)}.`};});
+Zr(2,K6,()=>{const t=tv3();return{q:`იპოვე ${vv('a',[t[0],t[1],t[2]])} ვექტორის მიმართულების ერთეულოვანი ვექტორი.`,a:'('+frs(t[0],t[3])+'; '+frs(t[1],t[3])+'; '+frs(t[2],t[3])+')',w:wz('('+frs(t[0],t[3])+'; '+frs(t[1],t[3])+'; '+frs(t[2],t[3])+')',['('+frs(t[1],t[3])+'; '+frs(t[0],t[3])+'; '+frs(t[2],t[3])+')','('+frs(t[0],t[3]*t[3])+'; '+frs(t[1],t[3]*t[3])+'; '+frs(t[2],t[3]*t[3])+')','('+frs(-t[0],t[3])+'; '+frs(t[1],t[3])+'; '+frs(t[2],t[3])+')'],i=>'('+frs(t[0],t[3]+i+1)+'; '+frs(t[1],t[3]+i+1)+'; '+frs(t[2],t[3]+i+1)+')'),ex:`|⟦a⟧| = ${t[3]}; ⟦e⟧ = ⟦a⟧ / ${t[3]}.`};});
+Zr(2,K6,()=>{for(let i=0;i<200;i++){const a=tv3(),b=tv3(),d=a[0]*b[0]+a[1]*b[1]+a[2]*b[2],den=a[3]*b[3],ans=frs(d,den);if(Math.abs(d)>0&&Math.abs(d)<=den)
+ return{q:`იპოვე cos φ ${vv('a',[a[0],a[1],a[2]])} და ${vv('b',[b[0],b[1],b[2]])} ვექტორებს შორის.`,a:ans,w:wz(ans,[frs(-d,den),frs(d,den*2),frs(d+1,den),frs(d,a[3]+b[3])],i=>frs(d+i+1,den)),ex:`cos φ = ${cn(d)} / (${a[3]} · ${b[3]}) = ${ans}.`};}return null;});
+Zr(2,K6,()=>{const t=pick(T3),A=[ri(-2,2),ri(-2,2),ri(-2,2)],B=A.map((x,i)=>x+t[i]*rs()),C=A.map((x,i)=>x);const L=t[3];
+ const x=A[0],y=A[1],z=A[2];return{q:`A${V3(...A)}, B${V3(...B)}. იპოვე |AB|.`,a:String(L),w:wn(L,[L*L,L+1,L-1,t[0]+t[1]+t[2]],x=>x>0),ex:`|AB| = √(${t[0]**2} + ${t[1]**2} + ${t[2]**2}) = ${L}.`};});
+Zr(3,K6,()=>{const A=[ri(-2,2),ri(-2,2),ri(-2,2)],d=[ri(1,3),ri(1,3),ri(1,3)*rs()],B=A.map((x,i)=>x+d[i]),k=ri(2,3),z=B[2]+d[2]*k;return{q:`A${V3(...A)}, B${V3(...B)}, C(${cn(B[0]+d[0]*k)}; ${cn(B[1]+d[1]*k)}; z) ერთ წრფეზეა. იპოვე z.`,a:'z = '+cn(z),w:wz('z = '+cn(z),['z = '+cn(z+d[2]),'z = '+cn(-z),'z = '+cn(B[2]+k),'z = '+cn(z-d[2])],i=>'z = '+cn(z+i+2)),ex:`⟦BC⟧ = ${k}⟦AB⟧, ამიტომ z = ${cn(B[2])} + ${k} · ${pn(d[2])} = ${cn(z)}.`};});
+Zr(3,K6,()=>{const p=pick([[1,0,0],[0,1,0]]);return{q:`A(1; 0; 0), B(0; 1; 0), C(0; 0; 1). იპოვე ∠A.`,a:'60°',w:['30°','45°','90°'],ex:`⟦AB⟧(−1; 1; 0), ⟦AC⟧(−1; 0; 1); ⟦AB⟧ · ⟦AC⟧ = 1, სიგრძეები √2, ამიტომ cos A = ½ და ∠A = 60°.`};});
+Zr(3,K6,()=>{const t=pick(T3),c=shuf([t[0],t[1],t[2]]),r=t[3];return{q:`მართკუთხა პარალელეპიპედის გაზომვებია ${c[0]}, ${c[1]} და ${c[2]}. იპოვე მისი დიაგონალის სიგრძე.`,a:String(r),w:wn(r,[c[0]+c[1]+c[2],r*r,r+1,r-1,r+2],x=>x>0),ex:`d = √(${c[0]**2} + ${c[1]**2} + ${c[2]**2}) = ${r}.`};});
+
+/* ============ 📐 ფორმულები (თეორია): სწორი ფორმულა / მცდარი ტოლობა ============ */
+const FM=[
+[1,'ვექტორის კოორდინატები, როცა A(x₁; y₁), B(x₂; y₂)','⟦AB⟧(x₂ − x₁; y₂ − y₁)',['⟦AB⟧(x₁ − x₂; y₁ − y₂)','⟦AB⟧(x₁ + x₂; y₁ + y₂)','⟦AB⟧(x₂ − x₁; y₁ − y₂)'],'ბოლო მინუს სათავე: B − A.'],
+[1,'ვექტორის სიგრძე სიბრტყეზე','|⟦a⟧| = √(a₁² + a₂²)',['|⟦a⟧| = a₁ + a₂','|⟦a⟧| = √(a₁ + a₂)','|⟦a⟧| = a₁² + a₂²'],'პითაგორას თეორემა კოორდინატებზე.'],
+[1,'მანძილი ორ წერტილს შორის','|AB| = √((x₂ − x₁)² + (y₂ − y₁)²)',['|AB| = √((x₂ + x₁)² + (y₂ + y₁)²)','|AB| = (x₂ − x₁)² + (y₂ − y₁)²','|AB| = √(x₂² − x₁²) + √(y₂² − y₁²)'],'|AB| = |⟦AB⟧|.'],
+[1,'ვექტორის სიგრძე სივრცეში','|⟦a⟧| = √(a₁² + a₂² + a₃²)',['|⟦a⟧| = √(a₁² + a₂²) + a₃','|⟦a⟧| = a₁ + a₂ + a₃','|⟦a⟧| = √(a₁ + a₂ + a₃)'],'ემატება მესამე კოორდინატის კვადრატი.'],
+[1,'მონაკვეთის შუაწერტილი','C((x₁ + x₂) / 2; (y₁ + y₂) / 2)',['C((x₁ − x₂) / 2; (y₁ − y₂) / 2)','C(x₁ + x₂; y₁ + y₂)','C((x₁ + x₂) / 3; (y₁ + y₂) / 3)'],'კოორდინატების საშუალო არითმეტიკული.'],
+[1,'ტოლი ვექტორები','⟦a⟧ = ⟦b⟧ ⟺ a₁ = b₁, a₂ = b₂',['⟦a⟧ = ⟦b⟧ ⟺ |⟦a⟧| = |⟦b⟧|','⟦a⟧ = ⟦b⟧ ⟺ a₁ + a₂ = b₁ + b₂','⟦a⟧ = ⟦b⟧ ⟺ a₁ = b₂, a₂ = b₁'],'ტოლ ვექტორებს შესაბამისი კოორდინატები ტოლი აქვთ.'],
+[2,'ერთეულოვანი ვექტორი ⟦a⟧-ს მიმართულებით','⟦e⟧ = ⟦a⟧ / |⟦a⟧|',['⟦e⟧ = ⟦a⟧ · |⟦a⟧|','⟦e⟧ = |⟦a⟧| / ⟦a⟧','⟦e⟧ = ⟦a⟧ / |⟦a⟧|²'],'ვექტორს ვყოფთ საკუთარ სიგრძეზე.'],
+[2,'სამკუთხედის ცენტროიდი','G((x₁ + x₂ + x₃) / 3; (y₁ + y₂ + y₃) / 3)',['G((x₁ + x₂ + x₃) / 2; (y₁ + y₂ + y₃) / 2)','G(x₁ + x₂ + x₃; y₁ + y₂ + y₃)','G((x₁ + x₂) / 2; (y₁ + y₂) / 2)'],'სამი წვეროს კოორდინატების საშუალო.'],
+[2,'ტრაპეციის შუახაზი (AD ∥ BC)','⟦MN⟧ = (⟦AD⟧ + ⟦BC⟧) / 2',['⟦MN⟧ = (⟦AD⟧ − ⟦BC⟧) / 2','⟦MN⟧ = ⟦AD⟧ + ⟦BC⟧','⟦MN⟧ = (⟦AD⟧ + ⟦BC⟧) / 3'],'შუახაზი ფუძეების ნახევარჯამია.'],
+[2,'პარალელოგრამი ABCD','⟦AB⟧ = ⟦DC⟧',['⟦AB⟧ = ⟦CD⟧','⟦AB⟧ = ⟦AD⟧','⟦AB⟧ = −⟦DC⟧ + ⟦AD⟧'],'მოპირდაპირე გვერდები ტოლი და ერთნაირად მიმართული ვექტორებია.'],
+[2,'პარალელოგრამის დიაგონალი','⟦AC⟧ = ⟦AB⟧ + ⟦AD⟧',['⟦AC⟧ = ⟦AB⟧ − ⟦AD⟧','⟦AC⟧ = ⟦AB⟧ · ⟦AD⟧','⟦AC⟧ = ⟦AB⟧ + ⟦BD⟧ − ⟦AD⟧'],'პარალელოგრამის წესი.'],
+[2,'სკალარული ნამრავლი კოორდინატებით','⟦a⟧ · ⟦b⟧ = a₁b₁ + a₂b₂',['⟦a⟧ · ⟦b⟧ = a₁b₂ + a₂b₁','⟦a⟧ · ⟦b⟧ = a₁b₂ − a₂b₁','⟦a⟧ · ⟦b⟧ = (a₁ + b₁)(a₂ + b₂)'],'შესაბამისი კოორდინატების ნამრავლთა ჯამი.'],
+[2,'სკალარული ნამრავლი სიგრძეებით','⟦a⟧ · ⟦b⟧ = |⟦a⟧| · |⟦b⟧| · cos φ',['⟦a⟧ · ⟦b⟧ = |⟦a⟧| · |⟦b⟧| · sin φ','⟦a⟧ · ⟦b⟧ = |⟦a⟧| + |⟦b⟧| · cos φ','⟦a⟧ · ⟦b⟧ = |⟦a⟧| · |⟦b⟧| / cos φ'],'ნამრავლი კუთხის კოსინუსზეა დამოკიდებული.'],
+[2,'კუთხე ორ ვექტორს შორის','cos φ = (a₁b₁ + a₂b₂) / (|⟦a⟧| · |⟦b⟧|)',['cos φ = (a₁b₁ + a₂b₂) · |⟦a⟧| · |⟦b⟧|','cos φ = (a₁b₂ − a₂b₁) / (|⟦a⟧| · |⟦b⟧|)','cos φ = (a₁b₁ + a₂b₂) / (|⟦a⟧| + |⟦b⟧|)'],'სკალარულ ნამრავლს ვყოფთ სიგრძეების ნამრავლზე.'],
+[2,'ვექტორების მართობულობა','⟦a⟧ ⟂ ⟦b⟧ ⟺ a₁b₁ + a₂b₂ = 0',['⟦a⟧ ⟂ ⟦b⟧ ⟺ a₁b₂ − a₂b₁ = 0','⟦a⟧ ⟂ ⟦b⟧ ⟺ a₁b₁ − a₂b₂ = 0','⟦a⟧ ⟂ ⟦b⟧ ⟺ a₁ + a₂ = b₁ + b₂'],'მართობულ ვექტორებს სკალარული ნამრავლი 0 აქვთ.'],
+[2,'ვექტორების პარალელურობა სიბრტყეზე','⟦a⟧ ∥ ⟦b⟧ ⟺ a₁b₂ − a₂b₁ = 0',['⟦a⟧ ∥ ⟦b⟧ ⟺ a₁b₁ + a₂b₂ = 0','⟦a⟧ ∥ ⟦b⟧ ⟺ a₁b₂ + a₂b₁ = 0','⟦a⟧ ∥ ⟦b⟧ ⟺ a₁b₁ − a₂b₂ = 0'],'ეს ფორმა უსაფრთხოა მაშინაც, როცა რომელიმე კოორდინატი 0-ია.'],
+[3,'წერტილის გაყოფა AK : KB = m : n','⟦OK⟧ = n / (m + n) ⟦OA⟧ + m / (m + n) ⟦OB⟧',['⟦OK⟧ = m / (m + n) ⟦OA⟧ + n / (m + n) ⟦OB⟧','⟦OK⟧ = n / m ⟦OA⟧ + m / n ⟦OB⟧','⟦OK⟧ = (⟦OA⟧ + ⟦OB⟧) / (m + n)'],'A-ს უფრო ახლოს რომ არის K, ⟦OA⟧-ს უფრო დიდი წონა აქვს.'],
+[3,'ცენტროიდი ვექტორებით','⟦OG⟧ = (⟦OA⟧ + ⟦OB⟧ + ⟦OC⟧) / 3',['⟦OG⟧ = (⟦OA⟧ + ⟦OB⟧ + ⟦OC⟧) / 2','⟦OG⟧ = ⟦OA⟧ + ⟦OB⟧ + ⟦OC⟧','⟦OG⟧ = (⟦OA⟧ + ⟦OB⟧) / 3'],'სამი ვექტორის საშუალო.'],
+[3,'სამკუთხედის ფართობი კოორდინატებით (⟦AB⟧(a₁; a₂), ⟦AC⟧(b₁; b₂))','S = |a₁b₂ − a₂b₁| / 2',['S = (a₁b₁ + a₂b₂) / 2','S = |a₁b₂ − a₂b₁|','S = |a₁b₂ + a₂b₁| / 2'],'ნახევარი პარალელოგრამის ფართობისა.'],
+[3,'⟦b⟧-ს გეგმილი ⟦a⟧-ზე','pr = |⟦b⟧| · cos φ',['pr = |⟦b⟧| · sin φ','pr = |⟦a⟧| · cos φ','pr = |⟦a⟧| · |⟦b⟧| · cos φ'],'⟦a⟧ · ⟦b⟧ = |⟦a⟧| · pr.']
+];
+for(const[lv,name,f,traps,why]of FM){
+ Z(lv,FT2,()=>({q:'რომელია სწორი ფორმულა: '+name+'?',a:f,w:shuf(traps).slice(0,3),ex:why}));
+ Z(lv,FT2,()=>{const o=shuf(FM.filter(x=>x[1]!==name)).slice(0,3),t=pick(traps);
+   return{q:'რომელი ტოლობაა მცდარი?',a:name+'‖'+t,w:o.map(x=>x[1]+'‖'+x[2]),ex:'სწორი ფორმულა ('+name+'): '+f+'. '+why};});
+}
+
+/* ============ 📜 წესები და თეორემები (თეორია) ============ */
+const TH=[
+[1,'რომელია ვექტორული სიდიდე?','სიჩქარე',['ტემპერატურა','მასა','ფართობი'],'სიჩქარეს აქვს როგორც სიდიდე, ისე მიმართულება.'],
+[1,'რომელია სკალარული სიდიდე?','დრო',['ძალა','სიჩქარე','გადაადგილება'],'დროს მხოლოდ რიცხვითი მნიშვნელობა აქვს.'],
+[1,'რას უდრის ნულოვანი ვექტორის სიგრძე?','0',['1','განუსაზღვრელია','−1'],'სათავე და ბოლო ერთმანეთს ემთხვევა.'],
+[1,'რას უდრის ერთეულოვანი ვექტორის სიგრძე?','1',['0','2','ვექტორზეა დამოკიდებული'],'ეს არის განმარტება.'],
+[1,'ABCD პარალელოგრამია. რომელი ვექტორია ⟦AB⟧-ს ტოლი?','⟦DC⟧',['⟦CD⟧','⟦BC⟧','⟦DA⟧'],'AB ∥ DC, AB = DC და ორივე ერთ მხარეს არის მიმართული.'],
+[1,'როგორ ვპოულობთ ⟦AB⟧-ს კოორდინატებს?','B-ს კოორდინატებს გამოვაკლებთ A-სას',['A-ს გამოვაკლებთ B-სას','ვკრებთ A-სა და B-ს კოორდინატებს','ვამრავლებთ A-სა და B-ს კოორდინატებს'],'ყოველთვის: ბოლო მინუს სათავე.'],
+[1,'⟦BA⟧ და ⟦AB⟧ ვექტორებს აქვთ','ერთნაირი სიგრძე და საპირისპირო მიმართულება',['ერთნაირი სიგრძე და ერთნაირი მიმართულება','სხვადასხვა სიგრძე და ერთნაირი მიმართულება','სხვადასხვა სიგრძე და საპირისპირო მიმართულება'],'⟦BA⟧ = −⟦AB⟧.'],
+[1,'სკალარული ნამრავლის შედეგია','რიცხვი',['ვექტორი','წერტილი','წრფე'],'ამიტომ მას სკალარული ეწოდება.'],
+[1,'როცა λ < 0, ვექტორი λ⟦a⟧ არის ⟦a⟧-ის','საპირისპიროდ მიმართული',['თანამიმართული','მართობული','ნულოვანი'],'უარყოფითი რიცხვი მიმართულებას აბრუნებს.'],
+[1,'რას უდრის |λ⟦a⟧|?','|λ| · |⟦a⟧|',['λ · |⟦a⟧|','|λ| + |⟦a⟧|','λ + |⟦a⟧|'],'სიგრძე არასოდეს არის უარყოფითი.'],
+[2,'ორი ვექტორი მართობულია, თუ მათი სკალარული ნამრავლი','0-ია',['1-ია','უარყოფითია','დადებითია'],'cos 90° = 0.'],
+[2,'თუ ⟦a⟧ · ⟦b⟧ < 0, მაშინ კუთხე ვექტორებს შორის','ბლაგვია',['მახვილია','მართია','ნულია'],'cos φ < 0, ამიტომ φ ∈ (90°; 180°].'],
+[2,'თუ ⟦a⟧ · ⟦b⟧ > 0, მაშინ კუთხე ვექტორებს შორის','მახვილია',['ბლაგვია','მართია','გაშლილია'],'cos φ > 0.'],
+[2,'როდის არის სკალარული ნამრავლი მაქსიმალური?','როცა ვექტორები თანამიმართულია',['როცა ვექტორები მართობულია','როცა ვექტორები საპირისპიროდ მიმართულია','როცა ერთ-ერთი ნულოვანია'],'φ = 0°, cos φ = 1.'],
+[2,'თუ ⟦a⟧ · ⟦b⟧ = 0, მაშინ','ვექტორები მართობულია ან ერთ-ერთი ნულოვანია',['ორივე ვექტორი ნულოვანია','ერთ-ერთი ვექტორი აუცილებლად ნულოვანია','ვექტორები პარალელურია'],'ნულოვანი ნამრავლი არ ნიშნავს, რომ რომელიმე მამრავლი ნულია.'],
+[2,'∠ABC არის კუთხე შემდეგ ვექტორებს შორის','⟦BA⟧ და ⟦BC⟧',['⟦AB⟧ და ⟦BC⟧','⟦AB⟧ და ⟦CB⟧','⟦AC⟧ და ⟦BC⟧'],'ორივე ვექტორი B წვეროდან უნდა გადიოდეს.'],
+[2,'ვექტორების ჯამის სიგრძისთვის ყოველთვის სრულდება','|⟦a⟧ + ⟦b⟧| ≤ |⟦a⟧| + |⟦b⟧|',['|⟦a⟧ + ⟦b⟧| = |⟦a⟧| + |⟦b⟧|','|⟦a⟧ + ⟦b⟧| ≥ |⟦a⟧| + |⟦b⟧|','|⟦a⟧ + ⟦b⟧| = |⟦a⟧| − |⟦b⟧|'],'ტოლობა მხოლოდ თანამიმართულ ვექტორებზეა.'],
+[2,'როდის არის |⟦a⟧ + ⟦b⟧| = |⟦a⟧| + |⟦b⟧|?','როცა ვექტორები თანამიმართულია',['როცა ვექტორები მართობულია','ყოველთვის','როცა ვექტორები საპირისპიროდ მიმართულია'],'სამკუთხედის უტოლობის ტოლობის შემთხვევა.'],
+[2,'ვექტორის დაშლა ორი არაკოლინეარული ვექტორით არის','ცალსახა',['შეუძლებელი','არაცალსახა','მხოლოდ სივრცეში შესაძლებელი'],'λ და μ სისტემიდან ერთადერთია.'],
+[2,'სამკუთხედის წესი ვექტორების შეკრებისთვის','⟦AB⟧ + ⟦BC⟧ = ⟦AC⟧',['⟦AB⟧ + ⟦BC⟧ = ⟦CA⟧','⟦AB⟧ + ⟦BC⟧ = ⟦AB⟧','⟦AB⟧ + ⟦CB⟧ = ⟦AC⟧'],'მეორე ვექტორის სათავე პირველის ბოლოშია.'],
+[2,'ვექტორების გამოკლების წესი: ⟦AB⟧ − ⟦AC⟧ =','⟦CB⟧',['⟦BC⟧','⟦BA⟧','⟦AB⟧ + ⟦AC⟧'],'ერთი სათავიდან გადადებული ვექტორების სხვაობა მიდის მეორის ბოლოდან პირველის ბოლოსკენ.'],
+[2,'თუ ⟦a⟧-ს რომელიმე კოორდინატი 0-ია, პარალელურობას უსაფრთხოდ ვამოწმებთ პირობით','a₁b₂ − a₂b₁ = 0',['b₁ / a₁ = b₂ / a₂','a₁b₁ + a₂b₂ = 0','a₁ + b₁ = a₂ + b₂'],'ნულზე გაყოფა არ შეიძლება.'],
+[2,'ნულოვანი ვექტორი ითვლება','ყველა ვექტორის პარალელურადაც და მართობულადაც',['მხოლოდ პარალელურად','მხოლოდ მართობულად','არც პარალელურად და არც მართობულად'],'მისი სკალარული ნამრავლი ყველა ვექტორთან 0-ია და კოორდინატები პროპორციულია.'],
+[3,'სამკუთხედის მედიანები G წერტილში იკვეთება და იყოფა შეფარდებით (წვეროდან)','2 : 1',['1 : 1','3 : 1','1 : 2'],'ცენტროიდი წვეროდან მედიანის 2/3-ზეა.'],
+[3,'პარალელოგრამის დიაგონალები გადაკვეთის წერტილში','შუაზე იყოფა',['ერთმანეთის მართობულია ყოველთვის','ტოლია ყოველთვის','2 : 1 შეფარდებით იყოფა'],'ისინი ერთი და იგივე წერტილის შუაწერტილებია.'],
+[3,'⟦a⟧ · ⟦a⟧ ტოლია','|⟦a⟧|²',['|⟦a⟧|','2|⟦a⟧|','0'],'cos 0° = 1.'],
+[3,'(⟦a⟧ ± ⟦b⟧)² ტოლია','|⟦a⟧|² ± 2⟦a⟧ · ⟦b⟧ + |⟦b⟧|²',['|⟦a⟧|² ± |⟦b⟧|²','|⟦a⟧|² ± 2⟦a⟧ · ⟦b⟧ − |⟦b⟧|²','|⟦a⟧|² · |⟦b⟧|²'],'სკალარული ნამრავლი გამრავლების დისტრიბუციულ კანონს ემორჩილება.'],
+[3,'თუ ⟦a⟧ ⟂ ⟦b⟧, მაშინ |⟦a⟧ + ⟦b⟧|² =','|⟦a⟧|² + |⟦b⟧|²',['|⟦a⟧|² − |⟦b⟧|²','(|⟦a⟧| + |⟦b⟧|)²','2|⟦a⟧| · |⟦b⟧|'],'ეს პითაგორას თეორემაა.'],
+[3,'ორ ვექტორს შორის კუთხე φ ეკუთვნის შუალედს','[0°; 180°]',['(0°; 90°)','[0°; 360°)','[−90°; 90°]'],'კუთხე ვექტორებს შორის არასოდეს აღემატება 180°-ს.'],
+[3,'თუ cos φ < 0, ეს','ნორმალურია — კუთხე ბლაგვია',['შეცდომაა','ნიშნავს, რომ ვექტორები პარალელურია','ნიშნავს, რომ ერთ-ერთი ვექტორი ნულოვანია'],'კოსინუსი ბლაგვი კუთხისთვის უარყოფითია.'],
+[3,'რომელი ხელსაწყო გამოვიყენოთ მართობულობის შესამოწმებლად?','სკალარული ნამრავლი = 0',['a₁b₂ − a₂b₁ = 0','|⟦a⟧| = |⟦b⟧|','⟦a⟧ + ⟦b⟧ = ⟦0⟧'],'a₁b₂ − a₂b₁ = 0 პარალელურობის პირობაა.'],
+[3,'რომელი ხელსაწყო გამოვიყენოთ ოთხკუთხედის მეოთხე წვეროს საპოვნელად (პარალელოგრამი)?','⟦AB⟧ = ⟦DC⟧',['⟦AB⟧ · ⟦DC⟧ = 0','|⟦AB⟧| = |⟦DC⟧| მხოლოდ','⟦AB⟧ = ⟦CD⟧'],'ტოლობა ვექტორებს შორის, არა მხოლოდ სიგრძეებს შორის.'],
+[3,'არსებობს თუ არა ისეთი ვექტორი, რომლის სიგრძე |⟦a⟧| = 0 და ⟦a⟧ ≠ ⟦0⟧?','არა',['დიახ','მხოლოდ სივრცეში','მხოლოდ სიბრტყეზე'],'ნულოვანი სიგრძის ვექტორი უნდა იყოს ნულოვანი.']
+];
+for(const[lv,q,a,w,ex]of TH)S(lv,RT,q,a,w);
+S(1,K2,'გაამარტივე: ⟦AB⟧ + ⟦BC⟧ + ⟦CD⟧ + ⟦DA⟧','⟦0⟧',['⟦AD⟧','⟦AC⟧','⟦DB⟧']);
+S(2,K2,'გაამარტივე: ⟦AB⟧ − ⟦CB⟧ + ⟦CD⟧ − ⟦AD⟧','⟦0⟧',['⟦AD⟧','2⟦AB⟧','⟦CA⟧']);
+}
 
 /* ====================== სირთულის გადანაწილება: 1 — თეორია/ერთი მოქმედება, 2 — ორი მოქმედება, 3 — უფრო რთული ====================== */
 const MV={};
@@ -1949,6 +2216,46 @@ const MV={};
   };
   const find=id=>{for(const lv of [1,2,3]){const i=BANK[lv].findIndex(t=>t.id===id);if(i>=0)return[lv,i];}return null;};
   [1,2].forEach(to=>plan[to].forEach(id=>{const f=find(id);if(!f||f[0]===to)return;const[lv,i]=f;const it=BANK[lv].splice(i,1)[0];BANK[to].push(it);MV[id]=to;}));
+})();
+/* ===== KaTeX რეჟიმი (მხოლოდ ჩამოსატვირთ ვერსიაში) ===== */
+(()=>{
+const GRK={α:'\\alpha',β:'\\beta',γ:'\\gamma',δ:'\\delta',ε:'\\varepsilon',ζ:'\\zeta',η:'\\eta',θ:'\\theta',λ:'\\lambda',μ:'\\mu',ν:'\\nu',ξ:'\\xi',π:'\\pi',ρ:'\\rho',σ:'\\sigma',τ:'\\tau',φ:'\\varphi',χ:'\\chi',ψ:'\\psi',ω:'\\omega',Δ:'\\Delta',Σ:'\\Sigma',Φ:'\\Phi',Ω:'\\Omega',Π:'\\Pi',Γ:'\\Gamma',Λ:'\\Lambda'};
+const SYM={'·':'\\cdot ','°':'^{\\circ}','≠':'\\neq ','≤':'\\leq ','≥':'\\geq ','∥':'\\parallel ','⊥':'\\perp ','∠':'\\angle ','△':'\\triangle ','≈':'\\approx ','±':'\\pm ','∞':'\\infty ','⇔':'\\iff ','⟺':'\\iff ','⇒':'\\Rightarrow ','→':'\\to ','∈':'\\in ','∉':'\\notin ','∪':'\\cup ','∩':'\\cap ','⊂':'\\subset ','−':'-','–':'-','×':'\\times ','÷':'\\div ','%':'\\%','√':'\\surd ','≡':'\\equiv ','∼':'\\sim ','≅':'\\cong ','∘':'\\circ ','…':'\\ldots ','∑':'\\sum ','⌀':'\\varnothing ','∅':'\\varnothing ','#':'\\#','&':'\\&','$':'\\$','_':'\\_','{':'\\{','}':'\\}','~':'\\sim ','^':'\\wedge ',' ':' ',' ':'~','‰':'\\permil '};
+const FNL={sin:'\\sin ',cos:'\\cos ',tan:'\\tan ',cot:'\\cot ',arcsin:'\\arcsin ',arccos:'\\arccos ',lg:'\\lg ',ln:'\\ln ',log:'\\log ',max:'\\max ',min:'\\min ',sec:'\\sec ',tg:'\\operatorname{tg}',ctg:'\\operatorname{ctg}',arctg:'\\operatorname{arctg}',arcctg:'\\operatorname{arcctg}',cosec:'\\operatorname{cosec}'};
+const unp=t=>{if(t[0]!=='('||t[t.length-1]!==')')return t;let d=0;for(let i=0;i<t.length;i++){if(t[i]==='(')d++;else if(t[i]===')'){d--;if(d===0&&i<t.length-1)return t;}}return t.slice(1,-1);};
+const SU=new RegExp('['+Object.keys(SUPM).join('')+']+','g'),SB=new RegExp('['+Object.keys(SUBM).join('')+']+','g');
+function tl(s){
+  const P=[];const put=h=>{P.push(h);return ''+(P.length-1)+'';};
+  s=s.replace(/‖/g,': ').replace(/([0-9A-Za-zα-ωπ²³ⁿᵐ⁺⁻¹⁰⁴-⁹₁₂₃₄ₙ)])\s·\s(?=[A-Za-zα-ωπ](?![A-Za-z])|\()/g,'$1');
+  s=s.replace(MT.fr,(m,a,b,c,d)=>put(a!==undefined?'\\dfrac{'+tl(unp(a))+'}{'+tl(unp(b))+'}':'\\dfrac{'+tl(unp(c))+'}{'+tl(unp(d))+'}'));
+  s=s.replace(MT.sq,(m,x)=>put('\\sqrt{'+tl(x[0]==='('?x.slice(1,-1):x)+'}'));
+  s=s.replace(/⟦([^⟧]+)⟧/g,(m,x)=>put('\\overrightarrow{'+x+'}'));
+  s=s.replace(SU,m=>put('^{'+[...m].map(c=>SUPM[c]==='−'?'-':SUPM[c]).join('')+'}')).replace(SB,m=>put('_{'+[...m].map(c=>SUBM[c]==='−'?'-':SUBM[c]).join('')+'}'));
+  s=s.replace(/(\d),(\d)/g,'$1{,}$2');
+  s=s.replace(/[A-Za-z]+/g,w=>put(FNL[w]||(w.length>1?'\\mathit{'+w+'}':w)));
+  s=[...s].map(c=>GRK[c]?GRK[c]+' ':(SYM[c]||c)).join('');
+  return s.replace(/(\d+)/g,(m,i)=>P[+i]).replace(/(\d+)/g,(m,i)=>P[+i]);
+}
+const GEO=/([ა-ჰ][ა-ჰ \-]*[ა-ჰ]|[ა-ჰ])/,PLAIN=/^[\s\d.,;:!?()«»„"'\-–—%+−*]*$/;
+const cache=new Map();
+function kx(seg){
+  const m=seg.match(/^(\s*)([\s\S]*?)(\s*)$/);
+  const lat=tl(m[2]);
+  return m[1]+'<span class="kx">'+katex.renderToString(lat,{throwOnError:true,strict:false,output:'html',trust:false})+'</span>'+m[3];
+}
+const fmK=function(s,S0){
+  if(Array.isArray(S0)||typeof katex==='undefined')return fmOld(s,S0);
+  s=String(s);
+  if(cache.has(s))return cache.get(s);
+  let out;
+  try{
+    if(MT.ka.test(s))throw 0;
+    out=s.split(GEO).map((p,i)=>i%2||PLAIN.test(p)?escH(p):kx(p)).join('');
+  }catch(e){out=fmOld(s,S0);}
+  if(cache.size>4000)cache.clear();
+  cache.set(s,out);return out;
+};
+window.fm=fmK;window.__tl=tl;
 })();
 /* ====================== storage ====================== */
 const MEM={};
@@ -1978,12 +2285,12 @@ function renderRules(){
 }
 {const c=lsGet('mb_cfg',null);if(cfgOk(c)){CFG.dur=c.dur;CFG.pen=c.pen;CFG.maxw=c.maxw;}}
 /* ---- directions (მიმართულებები): ახალი თამაშები აქ ემატება ---- */
-const DIRS=[{id:'al1',cat:'alg',name:'🔢 ალგებრა',sub:'შემოკლებული გამრავლება'},{id:'al2',cat:'alg',name:'🔢 ალგებრა',sub:'პროპორცია და პროცენტი'},{id:'al3',cat:'alg',name:'🔢 ალგებრა',sub:'ხარისხები'},{id:'al4',cat:'alg',name:'🔢 ალგებრა',sub:'კვადრატული განტოლება'},{id:'al5',cat:'alg',name:'🔢 ალგებრა',sub:'პროგრესიები'},{id:'al6',cat:'alg',name:'🔢 ალგებრა',sub:'რიცხვები და ხარისხები'},{id:'al7',cat:'alg',name:'🔢 ალგებრა',sub:'ალგებრული წილადები'},{id:'al8',cat:'alg',name:'🔢 ალგებრა',sub:'ფესვები'},{id:'algAll',cat:'alg',multi:['al1','al2','al3','al4','al5','al6','al7','al8'],name:'🔢 ალგებრა',sub:'🌐 მთელი ალგებრა (ყველა მიმართულება)'},{id:'st1',cat:'st',name:'📦 სტერეომეტრია',sub:'პარალელურობა და მართობულობა'},{id:'tr0',cat:'trig',name:'📏 ტრიგონომეტრია',sub:'საწყისები'},{id:'geo',name:'📐 გეომეტრია',sub:'ოთხკუთხედები'},{id:'tri',name:'📐 გეომეტრია',sub:'სამკუთხედები'},{id:'area',name:'📐 გეომეტრია',sub:'ფართობები'},{id:'circ',name:'📐 გეომეტრია',sub:'წრეწირი'},{id:'trg',name:'📐 გეომეტრია',sub:'ფართობები (ტრიგონომეტრიით)'},{id:'geoAll',multi:['geo','tri','area','circ','trg'],name:'📐 გეომეტრია',sub:'🌐 მთელი გეომეტრია (ყველა მიმართულება)'},{id:'tr1',cat:'trig',name:'📏 ტრიგონომეტრია',sub:'პერიოდულობა და დაყვანის ფორმულები'},{id:'tr2',cat:'trig',name:'📏 ტრიგონომეტრია',sub:'იგივეობები და მართკუთხა სამკუთხედი'},{id:'tr3',cat:'trig',name:'📏 ტრიგონომეტრია',sub:'გრაფიკები და მნიშვნელობათა სიმრავლე'},{id:'tr4',cat:'trig',name:'📏 ტრიგონომეტრია',sub:'ტრიგონომეტრიული განტოლებები'},{id:'tr5',cat:'trig',name:'📏 ტრიგონომეტრია',sub:'სინუსებისა და კოსინუსების თეორემები'},{id:'trigAll',cat:'trig',multi:['tr0','tr1','tr2','tr3','tr4','tr5'],name:'📏 ტრიგონომეტრია',sub:'🌐 მთელი ტრიგონომეტრია (ყველა მიმართულება)'}];
+const DIRS=[{id:'vc1',cat:'vec',name:'➡️ ვექტორები',sub:'ვექტორები (XI კლასი)'},{id:'al1',cat:'alg',name:'🔢 ალგებრა',sub:'შემოკლებული გამრავლება'},{id:'al2',cat:'alg',name:'🔢 ალგებრა',sub:'პროპორცია და პროცენტი'},{id:'al3',cat:'alg',name:'🔢 ალგებრა',sub:'ხარისხები'},{id:'al4',cat:'alg',name:'🔢 ალგებრა',sub:'კვადრატული განტოლება'},{id:'al5',cat:'alg',name:'🔢 ალგებრა',sub:'პროგრესიები'},{id:'al6',cat:'alg',name:'🔢 ალგებრა',sub:'რიცხვები და ხარისხები'},{id:'al7',cat:'alg',name:'🔢 ალგებრა',sub:'ალგებრული წილადები'},{id:'al8',cat:'alg',name:'🔢 ალგებრა',sub:'ფესვები'},{id:'algAll',cat:'alg',multi:['al1','al2','al3','al4','al5','al6','al7','al8'],name:'🔢 ალგებრა',sub:'🌐 მთელი ალგებრა (ყველა მიმართულება)'},{id:'st1',cat:'st',name:'📦 სტერეომეტრია',sub:'პარალელურობა და მართობულობა'},{id:'tr0',cat:'trig',name:'📏 ტრიგონომეტრია',sub:'საწყისები'},{id:'geo',name:'📐 გეომეტრია',sub:'ოთხკუთხედები'},{id:'tri',name:'📐 გეომეტრია',sub:'სამკუთხედები'},{id:'area',name:'📐 გეომეტრია',sub:'ფართობები'},{id:'circ',name:'📐 გეომეტრია',sub:'წრეწირი'},{id:'trg',name:'📐 გეომეტრია',sub:'ფართობები (ტრიგონომეტრიით)'},{id:'geoAll',multi:['geo','tri','area','circ','trg'],name:'📐 გეომეტრია',sub:'🌐 მთელი გეომეტრია (ყველა მიმართულება)'},{id:'tr1',cat:'trig',name:'📏 ტრიგონომეტრია',sub:'პერიოდულობა და დაყვანის ფორმულები'},{id:'tr2',cat:'trig',name:'📏 ტრიგონომეტრია',sub:'იგივეობები და მართკუთხა სამკუთხედი'},{id:'tr3',cat:'trig',name:'📏 ტრიგონომეტრია',sub:'გრაფიკები და მნიშვნელობათა სიმრავლე'},{id:'tr4',cat:'trig',name:'📏 ტრიგონომეტრია',sub:'ტრიგონომეტრიული განტოლებები'},{id:'tr5',cat:'trig',name:'📏 ტრიგონომეტრია',sub:'სინუსებისა და კოსინუსების თეორემები'},{id:'trigAll',cat:'trig',multi:['tr0','tr1','tr2','tr3','tr4','tr5'],name:'📏 ტრიგონომეტრია',sub:'🌐 მთელი ტრიგონომეტრია (ყველა მიმართულება)'}];
 const dIds=d=>d.multi||[d.id];
 const catOf=d=>d.cat||'geo';
 let DIR=DIRS.find(d=>d.id===lsGet('mb_dir','geo'))||DIRS.find(d=>d.id==='geo');
-const lvOf=id=>MV[id]||+String(id).replace(/^[TFCOSRUVWXYQNMKJIGHBADE]/,'')[0];
-const dirOf=id=>{const c=String(id)[0];return c==='N'?'al1':c==='M'?'al2':c==='K'?'al3':c==='J'?'al4':c==='I'?'al5':c==='B'?'algAll':c==='A'?'al6':c==='D'?'al7':c==='E'?'al8':c==='G'?'geoAll':c==='H'?'trigAll':c==='O'?'oly':c==='S'?'trg':c==='R'?'tr0':c==='U'?'tr1':c==='V'?'tr2':c==='W'?'tr3':c==='X'?'tr4':c==='Y'?'tr5':c==='Q'?'st1':c==='T'?'tri':c==='F'?'area':c==='C'?'circ':'geo';};
+const lvOf=id=>MV[id]||+String(id).replace(/^[TFCOSRUVWXYQNMKJIGHBADEL]/,'')[0];
+const dirOf=id=>{const c=String(id)[0];return c==='N'?'al1':c==='M'?'al2':c==='K'?'al3':c==='J'?'al4':c==='I'?'al5':c==='B'?'algAll':c==='A'?'al6':c==='D'?'al7':c==='E'?'al8':c==='L'?'vc1':c==='G'?'geoAll':c==='H'?'trigAll':c==='O'?'oly':c==='S'?'trg':c==='R'?'tr0':c==='U'?'tr1':c==='V'?'tr2':c==='W'?'tr3':c==='X'?'tr4':c==='Y'?'tr5':c==='Q'?'st1':c==='T'?'tri':c==='F'?'area':c==='C'?'circ':'geo';};
 const recDir=r=>dirOf(r.id);
 /* ---- shared edits (db) ---- */
 let OVR={},CUS=[],EFF={1:[],2:[],3:[]},DB_=null,EDITOK=true;
@@ -2005,7 +2312,7 @@ function applyDocs(list){
   const ovr={},cus=[];
   list.forEach(({id,d})=>{
     if(!d||typeof d!=='object')return;
-    if(id.startsWith('ov_')&&/^[TFCSRUVWXYQNMKJIADE]?[123]-\d\d$/.test(d.id||'')){
+    if(id.startsWith('ov_')&&/^[TFCSRUVWXYQNMKJIADEL]?[123]-\d\d$/.test(d.id||'')){
       if(d.hide===true&&!d.q&&!d.qt)ovr[d.id]={id:d.id,hide:true};
       else if(okStr(d.qt,500)&&!d.q)ovr[d.id]={id:d.id,qt:d.qt,sk:okStr(d.sk,500)?d.sk:'',hide:d.hide===true};
       else if(okStr(d.q,500)&&okStr(d.a,150)&&Array.isArray(d.w)&&d.w.length>=3&&d.w.every(x=>okStr(x,150)))ovr[d.id]={id:d.id,q:d.q,a:d.a,w:d.w.slice(0,3),hide:d.hide===true};
@@ -2069,7 +2376,7 @@ function renderTopics(){
   if(!$('topChips'))return;
   const tp=allTopics();[...OFF].forEach(x=>{if(!tp.has(x))OFF.delete(x);});
   const alg=false;
-  $('catChips').innerHTML=[['alg','🔢 ალგებრა'],['geo','📐 გეომეტრია'],['trig','📏 ტრიგონომეტრია'],['st','📦 სტერეომეტრია']].map(x=>`<button class="tab ${CAT===x[0]?'on':''}" data-cat="${x[0]}">${x[1]}</button>`).join('');
+  $('catChips').innerHTML=[['alg','🔢 ალგებრა'],['geo','📐 გეომეტრია'],['trig','📏 ტრიგონომეტრია'],['st','📦 სტერეომეტრია'],['vec','➡️ ვექტორები']].map(x=>`<button class="tab ${CAT===x[0]?'on':''}" data-cat="${x[0]}">${x[1]}</button>`).join('');
   if($('refDet'))$('refDet').style.display=(CAT==='trig'&&DIR.id==='tr0')?'':'none';
   $('kindChips').style.display=alg?'none':'';
   $('subChips').style.display=(!alg&&KF==='T')?'':'none';
@@ -2077,7 +2384,7 @@ function renderTopics(){
   $('kindChips').innerHTML=[['A','🔀 ყველა'],['T','📖 თეორია'],['P','🧮 ამოცანები']].map(x=>`<button class="tab ${KF===x[0]?'on':''}" data-kind="${x[0]}">${x[1]}</button>`).join('');
   $('dirDet').style.display=alg?'none':'';if(tp.size<=1&&OFF.size)OFF.clear();$('topDet').style.display=tp.size<=1?'none':'';
   $('dirSum').textContent=DIR.sub;
-  $('dirChips').innerHTML=DIRS.filter(d=>catOf(d)===(CAT==='trig'||CAT==='st'||CAT==='alg'?CAT:'geo')).map(d=>`<button class="tab ${d.id===DIR.id?'on':''}" data-dir="${d.id}">${esc(d.sub)}</button>`).join('');
+  $('dirChips').innerHTML=DIRS.filter(d=>catOf(d)===(['trig','st','alg','vec'].includes(CAT)?CAT:'geo')).map(d=>`<button class="tab ${d.id===DIR.id?'on':''}" data-dir="${d.id}">${esc(d.sub)}</button>`).join('');
   $('topChips').innerHTML=[...tp.keys()].map(k=>`<button class="tab ${OFF.has(k)?'':'on'}" data-top="${esc(k)}">${esc(k)}</button>`).join('');
   const c=[0,0,0];tp.forEach((v,k)=>{if(!OFF.has(k))v.forEach((x,i)=>c[i]+=x);});
   const none=c.every(x=>!x),noneKind=none&&![...tp.values()].some(v=>v.some(x=>x));
@@ -2286,7 +2593,7 @@ function cleanRemote(r){
   if(!r||typeof r!=='object')return null;
   const id=String(r.id||'').slice(0,24),n=String(r.n||'').slice(0,30),d=String(r.d||'');
   if(!/^[\w-]+$/.test(id)||!n||!['1','2','3','L','T'].includes(String(r.m))||!numOk(r.s,0,2000)||!numOk(r.c,0,1000)||!numOk(r.w,0,1000)||!/^\d{4}-\d\d-\d\d \d\d:\d\d$/.test(d))return null;
-  const ids=a=>(Array.isArray(a)?a:[]).map(String).filter(x=>/^(c_\w+|[TFCSRUVWXYQNMKJIADE]?[123]-\d\d)$/.test(x)).slice(0,80);
+  const ids=a=>(Array.isArray(a)?a:[]).map(String).filter(x=>/^(c_\w+|[TFCSRUVWXYQNMKJIADEL]?[123]-\d\d)$/.test(x)).slice(0,80);
   return{id,n,m:String(r.m),s:r.s,c:r.c,w:r.w,b:numOk(r.b,0,1000)?r.b:0,d,lv:(Array.isArray(r.lv)?r.lv:[]).slice(0,6).map(x=>numOk(x,0,1000)?x:0),sh:ids(r.sh),wr:ids(r.wr)};
 }
 function allRes(){
@@ -2323,7 +2630,7 @@ function syncNote(){
 function renderBoard(hl){
   const tabs=[['all','ყველა'],['1','🟢 მარტივი'],['2','🟡 საშუალო'],['3','🔴 რთული'],['L','🚀 მზარდი'],['T','🪜 კიბე']];
   $('bTabs').innerHTML=tabs.map(t=>`<button class="tab ${bTab===t[0]?'on':''}" data-t="${t[0]}">${t[1]}</button>`).join('');
-  $('bDirs').innerHTML=DIRS.filter(d=>catOf(d)===(CAT==='trig'||CAT==='st'||CAT==='alg'?CAT:'geo')).map(d=>`<button class="tab ${d.id===DIR.id?'on':''}" data-bd2="${d.id}">${esc(d.name)} · ${esc(d.sub)}</button>`).join('');
+  $('bDirs').innerHTML=DIRS.filter(d=>catOf(d)===(['trig','st','alg','vec'].includes(CAT)?CAT:'geo')).map(d=>`<button class="tab ${d.id===DIR.id?'on':''}" data-bd2="${d.id}">${esc(d.name)} · ${esc(d.sub)}</button>`).join('');
   let all=allRes().filter(r=>recDir(r)===DIR.id&&(bTab==='all'?r.m!=='T':r.m===bTab));
   all.sort(bTab==='T'?((a,b)=>(b.c/((b.c+b.w)||1))-(a.c/((a.c+a.w)||1))||b.c-a.c):(a,b)=>b.s-a.s||(b.c/(b.c+b.w||1))-(a.c/(a.c+a.w||1))||0);
   const top=all.slice(0,10);
